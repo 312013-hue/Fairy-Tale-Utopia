@@ -1,0 +1,4546 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>童話烏托邦</title>
+  <style>
+    :root {
+      --bg-night: #121528;
+      --accent-gold: #f6dc9e;
+      --accent-blush: #f7c7d2;
+      --accent-lavender: #c7c9ff;
+      --text-main: #fbf9ff;
+      --text-sub: #dfd9f5;
+      --fade-duration: 0.55s;
+
+      /* 題目進行進度條配色變數（可依喜好調整） */
+      --progress-track-bg: rgba(255, 252, 255, 0.72);
+      --progress-track-border: rgba(164, 134, 232, 0.35);
+      --progress-line-idle: rgba(146, 118, 214, 0.34);
+      --progress-line-active: linear-gradient(90deg, #9d79e8 0%, #f49fc0 55%, #f6dc9e 100%);
+      --progress-node-idle: #efe8ff;
+      --progress-node-border: rgba(132, 98, 204, 0.55);
+      --progress-node-active: linear-gradient(135deg, #9d79e8 0%, #f49fc0 100%);
+      --progress-diamond-idle: #f3ecff;
+      --progress-diamond-active: linear-gradient(135deg, #f6dc9e 0%, #f49fc0 55%, #9d79e8 100%);
+      --progress-num-idle: #6d559e;
+      --progress-num-active: #2e1d54;
+      --progress-num-current: #8b3f74;
+
+      /* 作答題目提示卡配色變數（可依喜好調整） */
+      --hint-bg: linear-gradient(
+        90deg,
+        rgba(255, 252, 255, 0.9) 0%,
+        rgba(245, 236, 255, 0.88) 55%,
+        rgba(255, 242, 248, 0.9) 100%
+      );
+      --hint-border: rgba(255, 255, 255, 0.92);
+      --hint-tag-bg: rgba(157, 121, 232, 0.16);
+      --hint-tag-text: #6a48b5;
+      --hint-title-text: #2c1e52;
+      --hint-body-text: #3d2e63;
+      --hint-accent-line: #b48ef0;
+
+      /* 中場後隨身書籤道具配色變數（可依喜好調整） */
+      --item-bookmark-bg: linear-gradient(165deg, #fffdf8 0%, #f4ebff 62%, #ffeaf2 100%);
+      --item-bookmark-border: rgba(164, 134, 232, 0.52);
+      --item-bookmark-ribbon: linear-gradient(180deg, #f7c7d2 0%, #b89aff 100%);
+      --item-bookmark-text: #322159;
+      --item-bookmark-sub: #7a5cb8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #252a4f 0%, var(--bg-night) 78%);
+      color: var(--text-main);
+      font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .stage {
+      position: relative;
+      width: min(100vw, 177.78vh);
+      height: min(100vh, 56.25vw);
+      max-width: 1280px;
+      max-height: 720px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      background: #121528;
+      transition: background-color 0.6s ease;
+    }
+
+    .stage.story-mode {
+      background: #fcf8ff;
+    }
+
+    .stage.result-night-mode {
+      background: #121528;
+    }
+
+    .bg-layer {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 22% 20%, rgba(247, 199, 210, 0.2), transparent 38%),
+        radial-gradient(circle at 78% 24%, rgba(199, 201, 255, 0.2), transparent 42%),
+        radial-gradient(circle at 50% 50%, rgba(246, 220, 158, 0.12), transparent 55%),
+        linear-gradient(180deg, #1b203f 0%, #0f1222 100%);
+      background-size: cover;
+      background-position: center;
+      transition: opacity var(--fade-duration) ease,
+                  filter var(--fade-duration) ease,
+                  background-image 0.6s ease;
+      z-index: 1;
+    }
+
+    .bg-layer.welcome-starry-bg {
+      background-image:
+        radial-gradient(circle at 20% 18%, rgba(247, 199, 210, 0.24), transparent 40%),
+        radial-gradient(circle at 80% 22%, rgba(199, 201, 255, 0.25), transparent 44%),
+        radial-gradient(circle at 50% 52%, rgba(246, 220, 158, 0.16), transparent 58%),
+        linear-gradient(180deg, #1c2246 0%, #0d1020 100%);
+      opacity: 1;
+      filter: none;
+    }
+
+    .bg-layer.forest-bg {
+      background-image: url("起點.jpg");
+    }
+
+    .bg-layer.q1-bg {
+      background-image: url("第一題.jpg");
+      opacity: 1;
+      filter: none;
+    }
+
+    .bg-layer.q2-bg {
+      background-image: url("第二題.jpg");
+      opacity: 1;
+      filter: none;
+    }
+
+    .bg-layer.q3-bg {
+      background-image: url("第三題.jpg");
+      opacity: 1;
+      filter: none;
+    }
+
+    .bg-layer.q4-bg {
+      background-image: url("第四題.jpg");
+      opacity: 1;
+      filter: none;
+    }
+
+    .bg-layer.q5-bg {
+      background-image: url("第五題.jpg");
+      opacity: 1;
+      filter: none;
+    }
+
+    .bg-layer.intermission-bg {
+      background-image: url("中場書籤.jpg");
+      opacity: 1;
+      filter: none;
+    }
+
+    .bg-layer.q6-bg {
+      background-image: url("第六題.jpg");
+      opacity: 1;
+      filter: none;
+    }
+
+    .bg-layer.q7-bg {
+      background-image: url("第七題.jpg");
+      opacity: 1;
+      filter: none;
+    }
+
+    .bg-layer.q8-bg {
+      background-image: url("第八題.jpg");
+      opacity: 1;
+      filter: none;
+    }
+
+    .bg-layer.q9-bg {
+      background-image: url("第九題.jpg");
+      opacity: 1;
+      filter: none;
+    }
+
+    .bg-layer.ending-bg {
+      background-image: url("結局.jpg");
+      opacity: 1;
+      filter: none;
+    }
+
+    .bg-layer.soft-dimmed {
+      opacity: 0.48;
+      filter: brightness(1.06) saturate(0.8);
+    }
+
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 248, 232, 0.78);
+      box-shadow: 0 0 8px rgba(255, 244, 218, 0.45);
+      pointer-events: none;
+      z-index: 3;
+      animation: floatStar 4.8s ease-in-out infinite;
+    }
+
+    @keyframes floatStar {
+      0%, 100% {
+        opacity: 0.18;
+        transform: translateY(0px) scale(0.85);
+      }
+      50% {
+        opacity: 0.56;
+        transform: translateY(-6px) scale(1.12);
+      }
+    }
+
+    /* 題目進行進度條（翻開書頁 • 開始旅程後顯示） */
+    .quest-progress-bar {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      width: min(74%, 680px);
+      padding: 9px 22px 11px;
+      border-radius: 999px;
+      background: var(--progress-track-bg);
+      border: 1.5px solid var(--progress-track-border);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 22px rgba(96, 72, 152, 0.14);
+      z-index: 8;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .quest-progress-bar.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .progress-track-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+
+    .progress-base-line {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      top: 50%;
+      height: 3px;
+      transform: translateY(-50%);
+      border-radius: 999px;
+      background: var(--progress-line-idle);
+      z-index: 1;
+    }
+
+    .progress-fill-line {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      width: 0%;
+      max-width: calc(100% - 24px);
+      height: 3px;
+      transform: translateY(-50%);
+      border-radius: 999px;
+      background: var(--progress-line-active);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 2;
+    }
+
+    .progress-step {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .progress-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--progress-node-idle);
+      border: 2px solid var(--progress-node-border);
+      transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .progress-step.reached .progress-dot {
+      background: var(--progress-node-active);
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(157, 121, 232, 0.35);
+    }
+
+    .progress-step.current .progress-dot {
+      transform: scale(1.28);
+      box-shadow: 0 0 10px rgba(244, 159, 192, 0.85), 0 0 0 2px #ffffff;
+    }
+
+    .progress-num {
+      position: absolute;
+      top: 16px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--progress-num-idle);
+      line-height: 1;
+      transition: color 0.25s ease, transform 0.25s ease;
+    }
+
+    .progress-step.reached .progress-num {
+      color: var(--progress-num-active);
+    }
+
+    .progress-step.current .progress-num {
+      color: var(--progress-num-current);
+      font-weight: 800;
+      transform: translateY(1px);
+    }
+
+    .progress-diamond {
+      position: relative;
+      z-index: 3;
+      width: 14px;
+      height: 14px;
+      transform: rotate(45deg);
+      background: var(--progress-diamond-idle);
+      border: 2px solid var(--progress-node-border);
+      box-shadow: 0 2px 6px rgba(96, 72, 152, 0.14);
+      transition: transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .progress-diamond.active {
+      transform: rotate(45deg) scale(1.15);
+      background: var(--progress-diamond-active);
+      border-color: #ffffff;
+      box-shadow: 0 0 10px rgba(246, 220, 158, 0.85);
+    }
+
+    /* 歡迎頁 */
+    .cover-screen {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 32px;
+      perspective: 2200px;
+      transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.32, 0, 0.67, 1), filter 0.45s ease;
+    }
+
+    .cover-screen.zoom-dive {
+      transform: scale(2.35);
+      filter: blur(8px);
+      opacity: 0.15;
+    }
+
+    .cover-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .book-card {
+      position: relative;
+      width: min(44%, 460px);
+      height: min(68%, 450px);
+      border-radius: 6px 16px 16px 6px;
+      background:
+        radial-gradient(circle at 60% 32%, rgba(199, 201, 255, 0.24), transparent 58%),
+        linear-gradient(160deg, #282349 0%, #18162f 100%);
+      border: 1px solid rgba(246, 220, 158, 0.38);
+      box-shadow:
+        0 22px 52px rgba(0, 0, 0, 0.6),
+        0 0 38px rgba(246, 220, 158, 0.16);
+      opacity: 0;
+      transform: translateX(0) scale(0.5);
+      transform-style: preserve-3d;
+      transition: opacity 0.85s ease,
+                  transform 1.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .book-card.far {
+      opacity: 1;
+      transform: translateX(0) scale(0.5);
+    }
+
+    .book-card.near {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+    }
+
+    .book-card.spread-open {
+      opacity: 1;
+      transform: translateX(50%) scale(1);
+    }
+
+    .book-card.focus-right-page {
+      opacity: 1;
+      transform: translateX(0) scale(1.1);
+    }
+
+    .right-page-inner {
+      position: absolute;
+      inset: 14px 14px 14px 18px;
+      border-radius: 4px 12px 12px 4px;
+      border: 1px solid rgba(246, 220, 158, 0.22);
+      background: linear-gradient(90deg, rgba(10, 12, 24, 0.35) 0%, transparent 14%);
+      pointer-events: none;
+    }
+
+    .book-spine {
+      position: absolute;
+      top: -1px;
+      bottom: -1px;
+      left: -10px;
+      width: 20px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #1b1733 0%, #3a3264 50%, #1b1733 100%);
+      border: 1px solid rgba(246, 220, 158, 0.32);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .flip-leaf {
+      position: absolute;
+      inset: -1px;
+      transform-origin: left center;
+      transform: rotateY(0deg);
+      transform-style: preserve-3d;
+      transition: transform 1.45s cubic-bezier(0.25, 0.85, 0.35, 1);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .flip-leaf.turning {
+      transform: rotateY(-176deg);
+    }
+
+    .next-page-leaf {
+      position: absolute;
+      inset: 0;
+      border-radius: 6px 16px 16px 6px;
+      background:
+        radial-gradient(circle at 60% 35%, rgba(247, 199, 210, 0.22), transparent 60%),
+        linear-gradient(155deg, #2d2752 0%, #1c1936 100%);
+      border: 1px solid rgba(246, 220, 158, 0.35);
+      box-shadow: 4px 6px 20px rgba(0, 0, 0, 0.35);
+      transform-origin: left center;
+      transform: rotateY(0deg);
+      opacity: 0;
+      transition: transform 0.55s cubic-bezier(0.25, 0.85, 0.35, 1),
+                  opacity 0.2s ease;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .next-page-leaf.flip-again {
+      opacity: 1;
+      transform: rotateY(-165deg);
+    }
+
+    .leaf-front,
+    .leaf-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .leaf-front {
+      border-radius: 6px 16px 16px 6px;
+      background: linear-gradient(155deg, #342e5a 0%, #201c3b 100%);
+      border: 1px solid rgba(246, 220, 158, 0.42);
+      box-shadow: 8px 12px 28px rgba(0, 0, 0, 0.42);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .cover-seal {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 1px solid rgba(246, 220, 158, 0.55);
+      background: radial-gradient(circle, rgba(247, 199, 210, 0.24), rgba(199, 201, 255, 0.08));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      color: var(--accent-gold);
+    }
+
+    .cover-caption {
+      font-size: 0.9rem;
+      letter-spacing: 0.22em;
+      color: rgba(246, 220, 158, 0.85);
+    }
+
+    .leaf-back {
+      transform: rotateY(180deg);
+      border-radius: 16px 6px 6px 16px;
+      background:
+        radial-gradient(circle at 35% 30%, rgba(247, 199, 210, 0.22), transparent 58%),
+        linear-gradient(200deg, #282349 0%, #18162f 100%);
+      border: 1px solid rgba(246, 220, 158, 0.38);
+      box-shadow: -12px 18px 42px rgba(0, 0, 0, 0.52);
+    }
+
+    .left-page-inner {
+      position: absolute;
+      inset: 14px 18px 14px 14px;
+      border-radius: 12px 4px 4px 12px;
+      border: 1px solid rgba(246, 220, 158, 0.2);
+      background: linear-gradient(270deg, rgba(10, 12, 24, 0.35) 0%, transparent 14%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(246, 220, 158, 0.28);
+      font-size: 1.4rem;
+      letter-spacing: 0.3em;
+    }
+
+    .center-content {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px 36px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+      pointer-events: none;
+    }
+
+    .center-content.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .center-content.fade-out {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+
+    .title {
+      width: 100%;
+      text-align: center;
+      font-size: clamp(2rem, 3.4vw, 2.9rem);
+      letter-spacing: 0.14em;
+      color: var(--accent-gold);
+      text-shadow: 0 4px 20px rgba(14, 16, 32, 0.85), 0 0 24px rgba(246, 220, 158, 0.3);
+      margin-bottom: 14px;
+    }
+
+    .subtitle {
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      font-size: clamp(0.9rem, 1.25vw, 1.04rem);
+      line-height: 1.65;
+      letter-spacing: 0.06em;
+      color: var(--text-sub);
+      text-shadow: 0 2px 12px rgba(14, 16, 32, 0.85);
+    }
+
+    .btn-primary {
+      margin-top: 26px;
+      padding: 12px 30px;
+      font-size: 0.98rem;
+      letter-spacing: 0.08em;
+      color: #1c192b;
+      background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-blush) 100%);
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(246, 220, 158, 0.28);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.65s ease, transform 0.35s ease, box-shadow 0.35s ease;
+      pointer-events: none;
+      z-index: 7;
+    }
+
+    .btn-primary.revealed {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .btn-primary.revealed:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(246, 220, 158, 0.42);
+    }
+
+    /* 故事畫面 */
+    .story-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--fade-duration) ease;
+    }
+
+    .story-screen.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* 角色立繪區 */
+    .portrait-area {
+      position: absolute;
+      left: 50%;
+      bottom: 10%;
+      transform: translateX(-50%);
+      width: min(50%, 560px);
+      height: min(72%, 510px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 2;
+      transition: opacity var(--fade-duration) ease, transform var(--fade-duration) ease;
+    }
+
+    .portrait-area.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .portrait-area:not(.visible) {
+      transform: translateX(-50%) translateY(10px);
+    }
+
+    .character-img {
+      max-width: 100%;
+      max-height: 100%;
+      transform: scale(1.22);
+      transform-origin: center bottom;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 20px rgba(56, 36, 94, 0.2));
+      transition: filter 0.35s ease, opacity 0.35s ease;
+    }
+
+    .portrait-area.sheep-solo .character-img {
+      transform: scale(1);
+    }
+
+    /* 雙人同場：左位情緒咩、右位艾拉固定 */
+    .portrait-area.duo-mode {
+      left: 0;
+      right: 0;
+      bottom: 10%;
+      width: 100%;
+      height: min(72%, 510px);
+      transform: none;
+      justify-content: space-between;
+      padding: 0 clamp(40px, 8vw, 110px);
+    }
+
+    .portrait-area.duo-mode.visible {
+      transform: translateY(0);
+    }
+
+    .portrait-area.duo-mode:not(.visible) {
+      transform: translateY(10px);
+    }
+
+    .duo-slot {
+      width: min(46%, 520px);
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transition: filter 0.35s ease, opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    #leftCharacterSlot {
+      margin-left: 0px;
+      transform: translateY(-100px);
+    }
+
+    #rightCharacterSlot {
+      margin-right: 0px;
+      margin-bottom: 0px;
+    }
+
+    #leftCharacterImg {
+      transform: scale(0.59);
+    }
+
+    #rightCharacterImg {
+      transform: scale(1.22);
+    }
+
+    .duo-slot.speaker-active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .duo-slot.speaker-dimmed {
+      opacity: 0.72;
+      transform: scale(0.97);
+    }
+
+    .duo-slot.speaker-dimmed .character-img {
+      filter: brightness(0.32) contrast(1.08) saturate(0.45) drop-shadow(0 8px 16px rgba(24, 16, 48, 0.32));
+    }
+
+    /* 對話框整體容器 */
+    .dialogue-wrapper {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 20px;
+      z-index: 3;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity var(--fade-duration) ease, transform var(--fade-duration) ease;
+      cursor: pointer;
+    }
+
+    .dialogue-wrapper.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .nameplate {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: clamp(180px, 24vw, 310px);
+      margin-bottom: 10px;
+      padding: 9px 26px;
+      border-radius: 15px;
+      border: none;
+      background: linear-gradient(
+        90deg,
+        rgba(136, 102, 214, 0.95) 0%,
+        rgba(164, 134, 232, 0.82) 38%,
+        rgba(224, 206, 255, 0.56) 72%,
+        rgba(244, 236, 255, 0.25) 100%
+      );
+      box-shadow: 0 6px 18px rgba(104, 76, 168, 0.16);
+      color: #2c1e52;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.05em;
+      z-index: 2;
+    }
+
+    .dialogue-panel {
+      position: relative;
+      width: 100%;
+      min-height: clamp(182px, 25vh, 214px);
+      padding: 36px 56px 22px;
+      border-radius: 0;
+      border: none;
+      opacity: 0.94;
+      background:
+        linear-gradient(
+          90deg,
+          rgba(166, 132, 234, 0.78) 0%,
+          rgba(235, 194, 226, 0.66) 14%,
+          rgba(255, 252, 255, 0.92) 45%,
+          rgba(255, 252, 255, 0.92) 55%,
+          rgba(235, 194, 226, 0.66) 86%,
+          rgba(166, 132, 234, 0.78) 100%
+        ),
+        linear-gradient(
+          180deg,
+          rgba(162, 128, 232, 0.74) 0%,
+          rgba(255, 252, 255, 0.86) 26%,
+          rgba(255, 252, 255, 0.86) 74%,
+          rgba(162, 128, 232, 0.74) 100%
+        );
+      backdrop-filter: blur(6px);
+      box-shadow:
+        inset 0 28px 34px -12px rgba(154, 118, 228, 0.36),
+        inset 0 -28px 34px -12px rgba(154, 118, 228, 0.36),
+        inset 58px 0 42px -24px rgba(158, 122, 230, 0.38),
+        inset -58px 0 42px -24px rgba(158, 122, 230, 0.38),
+        0 10px 28px rgba(96, 72, 152, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    /* 對話框內右側的隨身書籤道具 */
+    .equipped-bookmark-item {
+      position: absolute;
+      right: clamp(28px, 4vw, 64px);
+      top: 50%;
+      transform: translateY(-44%) scale(0.95);
+      width: 102px;
+      padding: 15px 8px 10px;
+      border-radius: 10px 10px 18px 18px;
+      background: var(--item-bookmark-bg);
+      border: 1.5px solid var(--item-bookmark-border);
+      box-shadow: 0 8px 18px rgba(88, 62, 146, 0.2);
+      color: var(--item-bookmark-text);
+      text-align: center;
+      z-index: 4;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .equipped-bookmark-item.visible {
+      opacity: 1;
+      transform: translateY(-44%) scale(1);
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .equipped-bookmark-item.visible:hover {
+      transform: translateY(-48%) scale(1.03);
+      box-shadow: 0 12px 24px rgba(108, 76, 178, 0.28);
+    }
+
+    .equipped-bookmark-ribbon {
+      position: absolute;
+      top: -7px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 20px;
+      border-radius: 0 0 7px 7px;
+      background: var(--item-bookmark-ribbon);
+      box-shadow: 0 2px 6px rgba(124, 92, 196, 0.24);
+    }
+
+    .equipped-bookmark-star {
+      font-size: 0.85rem;
+      line-height: 1.15;
+      color: var(--item-bookmark-sub);
+    }
+
+    .equipped-bookmark-name {
+      margin-top: 2px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      line-height: 1.25;
+    }
+
+    .equipped-bookmark-sub {
+      margin-top: 2px;
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--item-bookmark-sub);
+    }
+
+    .equipped-bookmark-tip {
+      position: absolute;
+      right: calc(100% + 10px);
+      top: 50%;
+      transform: translateY(-50%) translateX(4px);
+      width: 204px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: rgba(43, 28, 80, 0.95);
+      color: #fbf8ff;
+      font-size: 0.74rem;
+      line-height: 1.45;
+      text-align: left;
+      box-shadow: 0 8px 20px rgba(18, 21, 40, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .equipped-bookmark-item:hover .equipped-bookmark-tip,
+    .equipped-bookmark-item.show-tip .equipped-bookmark-tip {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0);
+    }
+
+    .dialogue-text {
+      position: relative;
+      z-index: 2;
+      width: fit-content;
+      max-width: 920px;
+      padding-right: 118px;
+      text-align: left;
+      font-size: clamp(1.06rem, 1.45vw, 1.24rem);
+      line-height: 1.85;
+      color: #2f234d;
+      font-weight: 500;
+      text-shadow: 0 1px 6px rgba(255, 255, 255, 0.9);
+    }
+
+    .panel-sparkle {
+      position: absolute;
+      z-index: 2;
+      font-size: 0.9rem;
+      color: rgba(255, 252, 255, 0.95);
+      text-shadow: 0 0 8px rgba(176, 146, 240, 0.75);
+      pointer-events: none;
+    }
+
+    .sparkle-tr {
+      top: 14px;
+      right: 28px;
+    }
+
+    .sparkle-bl {
+      bottom: 14px;
+      left: 26px;
+    }
+
+    .next-triangle {
+      position: relative;
+      z-index: 2;
+      margin-top: 14px;
+      width: 0;
+      height: 0;
+      border-left: 7.5px solid transparent;
+      border-right: 7.5px solid transparent;
+      border-top: 9.5px solid #59448a;
+      animation: bounceTriangle 1.4s ease-in-out infinite;
+    }
+
+    @keyframes bounceTriangle {
+      0%, 100% {
+        transform: translateY(0px);
+        opacity: 0.7;
+      }
+      50% {
+        transform: translateY(4px);
+        opacity: 1;
+      }
+    }
+
+    /* 選項作答畫面 */
+    .choice-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 74px 48px 28px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--fade-duration) ease;
+    }
+
+    .choice-screen.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .choice-box {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 作答題目提示卡 */
+    .question-hint-card {
+      width: 100%;
+      padding: 13px 20px 13px 22px;
+      border-radius: 18px;
+      border: 1.5px solid var(--hint-border);
+      border-left: 5px solid var(--hint-accent-line);
+      background: var(--hint-bg);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 22px rgba(96, 72, 152, 0.15);
+      color: var(--hint-body-text);
+    }
+
+    .question-hint-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .question-hint-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--hint-tag-bg);
+      color: var(--hint-tag-text);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .question-hint-title {
+      font-size: clamp(0.92rem, 1.15vw, 1.02rem);
+      font-weight: 800;
+      color: var(--hint-title-text);
+      letter-spacing: 0.03em;
+    }
+
+    .question-hint-desc {
+      font-size: clamp(0.86rem, 1.1vw, 0.98rem);
+      line-height: 1.5;
+      color: var(--hint-body-text);
+      font-weight: 500;
+    }
+
+    .choice-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      padding: 13px 22px;
+      border-radius: 17px;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      background: linear-gradient(
+        90deg,
+        rgba(255, 252, 255, 0.86) 0%,
+        rgba(243, 234, 255, 0.82) 55%,
+        rgba(255, 240, 247, 0.86) 100%
+      );
+      backdrop-filter: blur(8px);
+      color: #2f234d;
+      font-size: clamp(0.95rem, 1.2vw, 1.06rem);
+      font-weight: 600;
+      line-height: 1.45;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(96, 72, 152, 0.16);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+    }
+
+    .choice-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(108, 82, 168, 0.28);
+      background: linear-gradient(
+        90deg,
+        rgba(255, 250, 224, 0.94) 0%,
+        rgba(247, 214, 230, 0.9) 55%,
+        rgba(224, 212, 255, 0.94) 100%
+      );
+    }
+
+    .action-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--fade-duration) ease;
+    }
+
+    .action-screen.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .btn-depart {
+      padding: 15px 38px;
+      font-size: 1.08rem;
+      letter-spacing: 0.1em;
+      font-weight: 700;
+      color: #2f234d;
+      background: linear-gradient(135deg, #fff3c9 0%, #f7c7d2 55%, #d6c5ff 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(108, 82, 168, 0.26);
+      transform: translateY(8px);
+      transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.45s ease;
+    }
+
+    .btn-depart:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 34px rgba(108, 82, 168, 0.36);
+    }
+
+    /* 畫面 12：療癒童話書籤結果卡（雙欄＋星空背景＋四邊形數據圖＋分享存圖） */
+    .result-bookmark-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 28px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--fade-duration) ease;
+    }
+
+    .result-bookmark-screen.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bookmark-layout {
+      position: relative;
+      width: 100%;
+      max-width: 1150px;
+      height: 100%;
+      max-height: 676px;
+      display: grid;
+      grid-template-columns: 1.14fr 0.86fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .bookmark-panel {
+      position: relative;
+      border-radius: 22px 22px 34px 34px;
+      padding: 20px 26px 18px;
+      background:
+        radial-gradient(circle at 86% 10%, rgba(255, 243, 204, 0.78), transparent 44%),
+        radial-gradient(circle at 12% 90%, rgba(247, 199, 210, 0.48), transparent 50%),
+        linear-gradient(165deg, rgba(255, 252, 255, 0.96) 0%, rgba(245, 237, 255, 0.94) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.96);
+      box-shadow:
+        0 20px 44px rgba(5, 7, 18, 0.62),
+        0 0 28px rgba(246, 220, 158, 0.14),
+        inset 0 0 0 1px rgba(196, 174, 245, 0.35);
+      color: #2f234d;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .bookmark-ribbon {
+      position: absolute;
+      top: -10px;
+      left: 28px;
+      width: 22px;
+      height: 40px;
+      border-radius: 0 0 11px 11px;
+      background: linear-gradient(180deg, #f7c7d2 0%, #cfb3ff 100%);
+      box-shadow: 0 5px 12px rgba(132, 98, 204, 0.24);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 5px;
+      color: #fffdf6;
+      font-size: 0.7rem;
+    }
+
+    .left-content-spread {
+      padding-left: 34px;
+      padding-top: 10px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-bottom: 12px;
+    }
+
+    .bookmark-top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      margin-bottom: 4px;
+    }
+
+    .traveler-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1.5px dashed rgba(176, 108, 152, 0.58);
+      background: rgba(255, 243, 224, 0.78);
+      color: #7d4772;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      transform: rotate(-2deg);
+    }
+
+    .result-type-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #8462c2;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .result-type-title {
+      font-size: clamp(1.38rem, 2.05vw, 1.76rem);
+      font-weight: 800;
+      color: #2b1c50;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+    }
+
+    .keyword-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 4px 0;
+    }
+
+    .keyword-chip {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #563b8f;
+      background: rgba(226, 212, 255, 0.55);
+      border: 1px solid rgba(166, 136, 228, 0.35);
+    }
+
+    .result-explanation {
+      font-size: 0.94rem;
+      line-height: 1.78;
+      color: #362759;
+      margin: 2px 0;
+    }
+
+    .result-note {
+      padding: 11px 15px;
+      border-radius: 14px;
+      background: rgba(255, 246, 218, 0.82);
+      border: 1px solid rgba(214, 182, 118, 0.45);
+      font-size: 0.86rem;
+      line-height: 1.62;
+      color: #4a376e;
+      margin: 2px 0;
+    }
+
+    .bookmark-seal-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      border-radius: 12px;
+      background: rgba(242, 233, 255, 0.66);
+      font-size: 0.78rem;
+      color: #63489c;
+    }
+
+    /* 分享與存圖工具列 */
+    .share-section {
+      padding-top: 9px;
+      border-top: 1px solid rgba(164, 134, 232, 0.22);
+    }
+
+    .share-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #6549a1;
+    }
+
+    .share-status {
+      font-size: 0.76rem;
+      color: #8b5584;
+      min-height: 1.1em;
+    }
+
+    .share-buttons-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 9px;
+    }
+
+    .tool-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(154, 122, 224, 0.35);
+      background: rgba(255, 255, 255, 0.88);
+      color: #38285e;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .tool-btn:hover {
+      transform: translateY(-1px);
+      background: #fff7e0;
+      box-shadow: 0 4px 10px rgba(108, 82, 168, 0.14);
+    }
+
+    .tool-btn.save-img-btn {
+      background: linear-gradient(135deg, #fff1c2 0%, #f7c7d2 65%, #d6c5ff 100%);
+      border-color: rgba(255, 255, 255, 0.9);
+    }
+
+    .bottom-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .bookmark-caption-foot {
+      font-size: 0.76rem;
+      color: #7c68a8;
+    }
+
+    .btn-retest {
+      padding: 8px 20px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #c9b6ff 0%, #f7c7d2 100%);
+      color: #2b1c50;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(118, 86, 184, 0.24);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-retest:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(118, 86, 184, 0.34);
+    }
+
+    /* 右側：放大的四邊形數據分析圖＋往上靠的長條圖 */
+    .quad-panel {
+      position: relative;
+      border-radius: 22px 22px 34px 34px;
+      padding: 18px 22px 18px;
+      background:
+        radial-gradient(circle at 18% 14%, rgba(214, 197, 255, 0.48), transparent 46%),
+        radial-gradient(circle at 86% 88%, rgba(255, 238, 198, 0.58), transparent 50%),
+        linear-gradient(165deg, rgba(255, 252, 255, 0.96) 0%, rgba(247, 241, 255, 0.94) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.96);
+      box-shadow:
+        0 20px 44px rgba(5, 7, 18, 0.62),
+        0 0 28px rgba(199, 201, 255, 0.14),
+        inset 0 0 0 1px rgba(196, 174, 245, 0.35);
+      color: #2f234d;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 6px;
+    }
+
+    .quad-header {
+      text-align: center;
+    }
+
+    .quad-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #2d1e54;
+      letter-spacing: 0.05em;
+    }
+
+    .quad-sub {
+      font-size: 0.76rem;
+      color: #7c68a8;
+      margin-top: 2px;
+    }
+
+    .quad-svg-box {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 292px;
+      margin-top: 4px;
+    }
+
+    .quad-svg {
+      width: 100%;
+      max-width: 405px;
+      height: auto;
+      overflow: visible;
+    }
+
+    .quad-label {
+      font-size: 13px;
+      font-weight: 700;
+      fill: #35255c;
+    }
+
+    .ratio-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: -2px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(164, 134, 232, 0.18);
+    }
+
+    .ratio-row {
+      display: grid;
+      grid-template-columns: 76px 1fr 68px;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #39295e;
+    }
+
+    .ratio-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(176, 152, 232, 0.22);
+      overflow: hidden;
+    }
+
+    .ratio-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #b89aff 0%, #f5a9c4 100%);
+      transition: width 0.55s ease;
+    }
+
+    .ratio-val {
+      text-align: right;
+      color: #6c4ca8;
+      font-size: 0.78rem;
+    }
+
+    /* 迅速羽化變白過場層 */
+    .white-feather {
+      position: absolute;
+      inset: -12%;
+      background: radial-gradient(
+        circle at center,
+        rgba(255, 255, 255, 0.98) 0%,
+        rgba(252, 248, 255, 0.92) 48%,
+        rgba(255, 255, 255, 0) 78%
+      );
+      filter: blur(18px);
+      opacity: 0;
+      transform: scale(0.85);
+      pointer-events: none;
+      z-index: 10;
+      transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.35s ease;
+    }
+
+    .white-feather.flash-in {
+      opacity: 1;
+      transform: scale(1.18);
+      filter: blur(4px);
+    }
+
+    .white-feather.fade-out {
+      opacity: 0;
+      transform: scale(1.3);
+      filter: blur(26px);
+      transition: opacity 0.55s ease,
+                  transform 0.6s ease,
+                  filter 0.55s ease;
+    }
+
+    /* 手機橫向響應式（矮高橫屏專用，不影響原本桌機設定） */
+    @media (max-height: 520px) and (orientation: landscape) {
+      .stage {
+        width: min(100vw, 177.78vh);
+        height: min(100vh, 56.25vw);
+        border-radius: 10px;
+      }
+
+      .quest-progress-bar {
+        top: 6px;
+        width: min(86%, 560px);
+        padding: 5px 14px 7px;
+      }
+
+      .progress-dot {
+        width: 9px;
+        height: 9px;
+      }
+
+      .progress-diamond {
+        width: 10px;
+        height: 10px;
+      }
+
+      .progress-num {
+        top: 11px;
+        font-size: 0.6rem;
+      }
+
+      .cover-screen {
+        padding: 14px 20px;
+      }
+
+      .book-card {
+        width: min(38%, 320px);
+        height: min(76%, 290px);
+      }
+
+      .cover-seal {
+        width: 50px;
+        height: 50px;
+        font-size: 1.2rem;
+      }
+
+      .cover-caption {
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
+      }
+
+      .center-content {
+        padding: 12px 20px;
+      }
+
+      .title {
+        font-size: clamp(1.35rem, 4.4vh, 1.95rem);
+        margin-bottom: 6px;
+      }
+
+      .subtitle {
+        font-size: clamp(0.76rem, 2.3vh, 0.9rem);
+        line-height: 1.4;
+      }
+
+      .btn-primary {
+        margin-top: 12px;
+        padding: 8px 20px;
+        font-size: 0.84rem;
+      }
+
+      .portrait-area {
+        bottom: 24%;
+        height: 62%;
+        width: min(46%, 360px);
+      }
+
+      .portrait-area.duo-mode {
+        bottom: 24%;
+        height: 62%;
+        padding: 0 clamp(24px, 6vw, 68px);
+      }
+
+      .duo-slot {
+        width: min(44%, 340px);
+      }
+
+      #leftCharacterSlot {
+        transform: translateY(-48px);
+      }
+
+      .dialogue-wrapper {
+        bottom: 8px;
+      }
+
+      .nameplate {
+        margin-left: clamp(24px, 8vw, 120px);
+        margin-bottom: 5px;
+        padding: 5px 16px;
+        font-size: 0.82rem;
+        border-radius: 11px;
+      }
+
+      .dialogue-panel {
+        min-height: 96px;
+        padding: 12px 24px 10px;
+      }
+
+      .equipped-bookmark-item {
+        right: 16px;
+        width: 72px;
+        padding: 11px 5px 7px;
+        border-radius: 8px 8px 12px 12px;
+      }
+
+      .equipped-bookmark-ribbon {
+        top: -5px;
+        width: 11px;
+        height: 14px;
+      }
+
+      .equipped-bookmark-star {
+        font-size: 0.68rem;
+      }
+
+      .equipped-bookmark-name {
+        font-size: 0.58rem;
+      }
+
+      .equipped-bookmark-sub {
+        font-size: 0.5rem;
+      }
+
+      .equipped-bookmark-tip {
+        width: 158px;
+        font-size: 0.62rem;
+        padding: 6px 8px;
+      }
+
+      .dialogue-text {
+        font-size: clamp(0.82rem, 2.5vh, 0.98rem);
+        line-height: 1.5;
+        max-width: 92%;
+        padding-right: 84px;
+      }
+
+      .next-triangle {
+        margin-top: 6px;
+        border-left-width: 6px;
+        border-right-width: 6px;
+        border-top-width: 7.5px;
+      }
+
+      .choice-screen {
+        padding: 38px 20px 8px;
+      }
+
+      .choice-box {
+        gap: 5px;
+        max-width: 680px;
+      }
+
+      .question-hint-card {
+        padding: 6px 12px 6px 14px;
+        border-radius: 12px;
+        border-left-width: 4px;
+      }
+
+      .question-hint-top {
+        gap: 6px;
+        margin-bottom: 2px;
+      }
+
+      .question-hint-badge {
+        padding: 1px 7px;
+        font-size: 0.64rem;
+      }
+
+      .question-hint-title {
+        font-size: 0.74rem;
+      }
+
+      .question-hint-desc {
+        font-size: 0.7rem;
+        line-height: 1.3;
+      }
+
+      .choice-list {
+        gap: 4px;
+      }
+
+      .choice-btn {
+        padding: 5px 13px;
+        border-radius: 10px;
+        font-size: clamp(0.72rem, 2vh, 0.84rem);
+        line-height: 1.28;
+      }
+
+      .btn-depart {
+        padding: 10px 26px;
+        font-size: 0.9rem;
+      }
+
+      .result-bookmark-screen {
+        padding: 8px 12px;
+      }
+
+      .bookmark-layout {
+        max-height: 100%;
+        gap: 10px;
+        grid-template-columns: 1.12fr 0.88fr;
+      }
+
+      .bookmark-panel,
+      .quad-panel {
+        padding: 10px 14px;
+        border-radius: 14px 14px 20px 20px;
+        overflow-y: auto;
+      }
+
+      .bookmark-ribbon {
+        top: -6px;
+        left: 16px;
+        width: 16px;
+        height: 26px;
+        font-size: 0.56rem;
+      }
+
+      .left-content-spread {
+        padding-left: 22px;
+        padding-top: 2px;
+        padding-bottom: 6px;
+        gap: 4px;
+      }
+
+      .traveler-stamp {
+        padding: 2px 8px;
+        font-size: 0.66rem;
+      }
+
+      .result-type-label {
+        font-size: 0.7rem;
+        margin-bottom: 1px;
+      }
+
+      .result-type-title {
+        font-size: 1.05rem;
+      }
+
+      .keyword-chips {
+        gap: 5px;
+        margin: 2px 0;
+      }
+
+      .keyword-chip {
+        padding: 2px 8px;
+        font-size: 0.66rem;
+      }
+
+      .result-explanation {
+        font-size: 0.74rem;
+        line-height: 1.42;
+      }
+
+      .result-note {
+        padding: 6px 10px;
+        font-size: 0.7rem;
+        line-height: 1.38;
+        border-radius: 10px;
+      }
+
+      .bookmark-seal-strip {
+        padding: 5px 9px;
+        font-size: 0.66rem;
+        border-radius: 8px;
+      }
+
+      .share-section {
+        padding-top: 5px;
+      }
+
+      .share-header {
+        margin-bottom: 4px;
+        font-size: 0.68rem;
+      }
+
+      .share-buttons-row {
+        gap: 4px;
+        margin-bottom: 5px;
+      }
+
+      .tool-btn {
+        padding: 3px 8px;
+        font-size: 0.66rem;
+      }
+
+      .bookmark-caption-foot {
+        font-size: 0.64rem;
+      }
+
+      .btn-retest {
+        padding: 5px 12px;
+        font-size: 0.72rem;
+      }
+
+      .quad-panel {
+        gap: 2px;
+      }
+
+      .quad-title {
+        font-size: 0.88rem;
+      }
+
+      .quad-sub {
+        font-size: 0.64rem;
+      }
+
+      .quad-svg-box {
+        min-height: 0;
+        flex: 1;
+        margin-top: 0;
+      }
+
+      .quad-svg {
+        max-width: 195px;
+        max-height: 148px;
+      }
+
+      .ratio-bars {
+        gap: 3px;
+        padding-top: 4px;
+      }
+
+      .ratio-row {
+        grid-template-columns: 58px 1fr 56px;
+        gap: 5px;
+        font-size: 0.66rem;
+      }
+
+      .ratio-track {
+        height: 6px;
+      }
+
+      .ratio-val {
+        font-size: 0.66rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <div class="bg-layer" id="bgLayer"></div>
+    <div class="white-feather" id="whiteFeather"></div>
+
+    <!-- 題目進行進度條 -->
+    <div class="quest-progress-bar" id="questProgressBar" aria-hidden="true">
+      <div class="progress-track-wrap" id="progressTrackWrap">
+        <div class="progress-base-line"></div>
+        <div class="progress-fill-line" id="progressFillLine"></div>
+
+        <div class="progress-step" data-step="1"><span class="progress-dot"></span><span class="progress-num">1</span></div>
+        <div class="progress-step" data-step="2"><span class="progress-dot"></span><span class="progress-num">2</span></div>
+        <div class="progress-step" data-step="3"><span class="progress-dot"></span><span class="progress-num">3</span></div>
+        <div class="progress-step" data-step="4"><span class="progress-dot"></span><span class="progress-num">4</span></div>
+        <div class="progress-step" data-step="5"><span class="progress-dot"></span><span class="progress-num">5</span></div>
+        <span class="progress-diamond" id="progressDiamond"></span>
+        <div class="progress-step" data-step="6"><span class="progress-dot"></span><span class="progress-num">6</span></div>
+        <div class="progress-step" data-step="7"><span class="progress-dot"></span><span class="progress-num">7</span></div>
+        <div class="progress-step" data-step="8"><span class="progress-dot"></span><span class="progress-num">8</span></div>
+        <div class="progress-step" data-step="9"><span class="progress-dot"></span><span class="progress-num">9</span></div>
+      </div>
+    </div>
+
+    <!-- 歡迎頁 -->
+    <section class="cover-screen" id="coverScreen">
+      <div class="book-card" id="bookCard">
+        <div class="right-page-inner"></div>
+        <div class="book-spine"></div>
+
+        <div class="flip-leaf" id="flipLeaf">
+          <div class="leaf-front">
+            <div class="cover-seal">✦</div>
+            <div class="cover-caption">Fairy Tale Utopia</div>
+          </div>
+          <div class="leaf-back">
+            <div class="left-page-inner">✦ ✦ ✦</div>
+          </div>
+        </div>
+
+        <div class="next-page-leaf" id="nextPageLeaf"></div>
+      </div>
+
+      <div class="center-content" id="centerContent">
+        <h1 class="title">童話烏托邦</h1>
+        <p class="subtitle">轉身 癒見童話</p>
+        <button class="btn-primary" id="btnStart">翻開書頁 • 開始旅程</button>
+      </div>
+    </section>
+
+    <!-- 故事與立繪對話畫面 -->
+    <section class="story-screen" id="storyScreen">
+      <div class="portrait-area" id="portraitArea">
+        <img class="character-img" id="singleCharacterImg" src="艾拉.png" alt="艾拉" />
+      </div>
+
+      <div class="portrait-area duo-mode" id="duoPortraitArea" style="display: none;">
+        <div class="duo-slot" id="leftCharacterSlot">
+          <img class="character-img" id="leftCharacterImg" src="淡淡.png" alt="淡淡" />
+        </div>
+        <div class="duo-slot" id="rightCharacterSlot">
+          <img class="character-img" id="rightCharacterImg" src="艾拉.png" alt="艾拉" />
+        </div>
+      </div>
+
+      <div class="dialogue-wrapper" id="dialogueWrapper">
+        <div class="nameplate" id="nameplate">✦ 艾拉 嚮導 （？）</div>
+        <div class="dialogue-panel">
+          <span class="panel-sparkle sparkle-tr">✦</span>
+          <span class="panel-sparkle sparkle-bl">✦</span>
+          <p class="dialogue-text" id="dialogueText"></p>
+
+          <!-- 中場書籤過完後獲得的隨身書籤道具（對話框內的右邊） -->
+          <div class="equipped-bookmark-item" id="equippedBookmarkItem" title="星光翻譯書籤">
+            <span class="equipped-bookmark-ribbon"></span>
+            <div class="equipped-bookmark-star">✦</div>
+            <div class="equipped-bookmark-name">星光翻譯書籤</div>
+            <div class="equipped-bookmark-sub">已獲得</div>
+            <div class="equipped-bookmark-tip">
+              中場書籤入手！當你願意傾聽內心時，所有的情緒都能被理解
+            </div>
+          </div>
+
+          <span class="next-triangle" id="nextTriangle"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 選項作答畫面（含題目提示卡） -->
+    <section class="choice-screen" id="choiceScreen">
+      <div class="choice-box">
+        <div class="question-hint-card" id="questionHintCard">
+          <div class="question-hint-top">
+            <span class="question-hint-badge" id="questionHintBadge">第 1 題</span>
+            <span class="question-hint-title" id="questionHintTitle">題目提示</span>
+          </div>
+          <p class="question-hint-desc" id="questionHintDesc"></p>
+        </div>
+        <div class="choice-list" id="choiceList"></div>
+      </div>
+    </section>
+
+    <!-- 單獨按鈕畫面 -->
+    <section class="action-screen" id="actionScreen">
+      <button class="btn-depart" id="btnDepart">跟著艾拉出發</button>
+    </section>
+
+    <!-- 畫面 12：療癒童話書籤測驗結果卡 -->
+    <section class="result-bookmark-screen" id="resultBookmarkScreen">
+      <div class="bookmark-layout">
+        <!-- 左書籤：移除左上角編號、內容往下分散、分享與重測 -->
+        <div class="bookmark-panel">
+          <div class="bookmark-ribbon">✦</div>
+          <div class="left-content-spread">
+            <div class="bookmark-top-meta">
+              <span class="traveler-stamp" id="travelerStamp">✦ 星芒開路印章</span>
+            </div>
+
+            <div>
+              <div class="result-type-label">你的童話書籤測驗結果</div>
+              <h2 class="result-type-title" id="resultTypeTitle">問題解決型</h2>
+            </div>
+
+            <div class="keyword-chips" id="keywordChips"></div>
+            <p class="result-explanation" id="resultExplanation"></p>
+            <div class="result-note" id="resultNote"></div>
+
+            <div class="bookmark-seal-strip">
+              <span>✦ 童夢書靈艾拉與情緒咩的星光紀錄</span>
+              <span id="balanceHintText">已記錄 9 段童話選擇</span>
+            </div>
+          </div>
+
+          <div class="share-section">
+            <div class="share-header">
+              <span>分享你的童話書籤或存成圖片</span>
+              <span class="share-status" id="shareStatus"></span>
+            </div>
+            <div class="share-buttons-row">
+              <button type="button" class="tool-btn save-img-btn" id="btnSaveImage">✦ 存成圖片</button>
+              <button type="button" class="tool-btn" id="btnCopyShare">複製結果</button>
+              <a class="tool-btn" id="shareLine" href="#" target="_blank" rel="noopener noreferrer">LINE</a>
+              <a class="tool-btn" id="shareX" href="#" target="_blank" rel="noopener noreferrer">X</a>
+              <a class="tool-btn" id="shareFb" href="#" target="_blank" rel="noopener noreferrer">Facebook</a>
+              <a class="tool-btn" id="shareThreads" href="#" target="_blank" rel="noopener noreferrer">Threads</a>
+              <button type="button" class="tool-btn" data-copy-platform="Instagram / Discord">IG / Discord</button>
+            </div>
+
+            <div class="bottom-actions">
+              <span class="bookmark-caption-foot">《童話烏托邦》療癒書籤收藏</span>
+              <button type="button" class="btn-retest" id="btnRetest">↻ 重新測驗</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右書籤：放大的四邊形數據分析圖＋往上靠的長條圖 -->
+        <div class="quad-panel">
+          <div class="quad-header">
+            <div class="quad-title">✦ 四向度因應數據分析</div>
+            <div class="quad-sub">依四種因應風格比例描繪的不規則四邊形</div>
+          </div>
+
+          <div class="quad-svg-box">
+            <svg class="quad-svg" id="quadSvg" viewBox="-82 -30 304 236" aria-label="四邊形數據分析圖">
+              <polygon points="70,4 136,70 70,136 4,70" fill="rgba(255,255,255,0.6)" stroke="rgba(166,136,228,0.44)" stroke-width="1.25" />
+              <polygon points="70,26 114,70 70,114 26,70" fill="none" stroke="rgba(166,136,228,0.28)" stroke-width="1" />
+              <polygon points="70,48 92,70 70,92 48,70" fill="none" stroke="rgba(166,136,228,0.22)" stroke-width="1" />
+
+              <line x1="70" y1="4" x2="70" y2="136" stroke="rgba(154,122,224,0.45)" stroke-width="1" />
+              <line x1="4" y1="70" x2="136" y2="70" stroke="rgba(154,122,224,0.45)" stroke-width="1" />
+
+              <polygon id="quadDataPoly"
+                points="70,70 70,70 70,70 70,70"
+                fill="rgba(247, 152, 180, 0.46)"
+                stroke="#ab72e6"
+                stroke-width="2.5"
+                stroke-linejoin="round" />
+
+              <circle id="dotTop" cx="70" cy="70" r="4.2" fill="#ee86a8" stroke="#fff" stroke-width="1.4" />
+              <circle id="dotRight" cx="70" cy="70" r="4.2" fill="#ee86a8" stroke="#fff" stroke-width="1.4" />
+              <circle id="dotBottom" cx="70" cy="70" r="4.2" fill="#ee86a8" stroke="#fff" stroke-width="1.4" />
+              <circle id="dotLeft" cx="70" cy="70" r="4.2" fill="#ee86a8" stroke="#fff" stroke-width="1.4" />
+
+              <text x="70" y="-6" text-anchor="middle" class="quad-label">問題解決</text>
+              <text x="142" y="74" text-anchor="start" class="quad-label">尋求支持</text>
+              <text x="70" y="154" text-anchor="middle" class="quad-label">自我調適</text>
+              <text x="-2" y="74" text-anchor="end" class="quad-label">情緒迴避</text>
+            </svg>
+          </div>
+
+          <div class="ratio-bars" id="ratioBars"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const stage = document.getElementById("stage");
+    const bgLayer = document.getElementById("bgLayer");
+    const whiteFeather = document.getElementById("whiteFeather");
+    const coverScreen = document.getElementById("coverScreen");
+    const bookCard = document.getElementById("bookCard");
+    const flipLeaf = document.getElementById("flipLeaf");
+    const nextPageLeaf = document.getElementById("nextPageLeaf");
+    const centerContent = document.getElementById("centerContent");
+    const btnStart = document.getElementById("btnStart");
+
+    const questProgressBar = document.getElementById("questProgressBar");
+    const progressTrackWrap = document.getElementById("progressTrackWrap");
+    const progressFillLine = document.getElementById("progressFillLine");
+    const progressDiamond = document.getElementById("progressDiamond");
+    const progressSteps = Array.from(document.querySelectorAll(".progress-step"));
+
+    const storyScreen = document.getElementById("storyScreen");
+    const portraitArea = document.getElementById("portraitArea");
+    const singleCharacterImg = document.getElementById("singleCharacterImg");
+    const duoPortraitArea = document.getElementById("duoPortraitArea");
+    const leftCharacterSlot = document.getElementById("leftCharacterSlot");
+    const rightCharacterSlot = document.getElementById("rightCharacterSlot");
+    const leftCharacterImg = document.getElementById("leftCharacterImg");
+    const rightCharacterImg = document.getElementById("rightCharacterImg");
+
+    const equippedBookmarkItem = document.getElementById("equippedBookmarkItem");
+    const dialogueWrapper = document.getElementById("dialogueWrapper");
+    const nameplate = document.getElementById("nameplate");
+    const dialogueText = document.getElementById("dialogueText");
+    const choiceScreen = document.getElementById("choiceScreen");
+    const questionHintBadge = document.getElementById("questionHintBadge");
+    const questionHintTitle = document.getElementById("questionHintTitle");
+    const questionHintDesc = document.getElementById("questionHintDesc");
+    const choiceList = document.getElementById("choiceList");
+    const actionScreen = document.getElementById("actionScreen");
+    const btnDepart = document.getElementById("btnDepart");
+
+    const resultBookmarkScreen = document.getElementById("resultBookmarkScreen");
+    const travelerStamp = document.getElementById("travelerStamp");
+    const resultTypeTitle = document.getElementById("resultTypeTitle");
+    const keywordChips = document.getElementById("keywordChips");
+    const resultExplanation = document.getElementById("resultExplanation");
+    const resultNote = document.getElementById("resultNote");
+    const balanceHintText = document.getElementById("balanceHintText");
+    const ratioBars = document.getElementById("ratioBars");
+    const quadDataPoly = document.getElementById("quadDataPoly");
+    const dotTop = document.getElementById("dotTop");
+    const dotRight = document.getElementById("dotRight");
+    const dotBottom = document.getElementById("dotBottom");
+    const dotLeft = document.getElementById("dotLeft");
+
+    const btnSaveImage = document.getElementById("btnSaveImage");
+    const btnCopyShare = document.getElementById("btnCopyShare");
+    const shareStatus = document.getElementById("shareStatus");
+    const shareLine = document.getElementById("shareLine");
+    const shareX = document.getElementById("shareX");
+    const shareFb = document.getElementById("shareFb");
+    const shareThreads = document.getElementById("shareThreads");
+    const btnRetest = document.getElementById("btnRetest");
+
+    const starCoords = [
+      [11, 15, 2.5], [23, 24, 2], [37, 13, 2.5], [54, 18, 2],
+      [71, 15, 2.5], [85, 26, 2], [16, 62, 2], [68, 58, 2], [86, 52, 2.5]
+    ];
+    starCoords.forEach(([x, y, size], i) => {
+      const s = document.createElement("span");
+      s.className = "star";
+      s.style.left = `${x}%`;
+      s.style.top = `${y}%`;
+      s.style.width = `${size}px`;
+      s.style.height = `${size}px`;
+      s.style.animationDelay = `${i * 0.55}s`;
+      stage.appendChild(s);
+    });
+
+    const introDialogues = [
+      {
+        speaker: "✦ 艾拉 嚮導 （？）",
+        text: "歡迎來到《童話烏托邦》！我是這趟旅程的嚮導 艾拉<br/>嗯？你問我後面為什麼有個問號？等這本書翻到最後一頁，你自然就會知道了哦～（輕笑）"
+      },
+      {
+        speaker: "✦ 艾拉 嚮導 （？）",
+        text: "這個地方飄著幾隻 情緒咩，它們有自己的語言體系<br/>你應該會聽不懂...不過聽不懂也沒關係～我會幫忙翻譯的！"
+      },
+      {
+        speaker: "✦ 艾拉 嚮導 （？）",
+        text: "噢！除了淡淡，它是情緒咩的完全成長咩<br/>是情緒咩們的老大！它也是唯一一隻會說人類語言的情緒咩呦～"
+      },
+      {
+        speaker: "✦ 艾拉 嚮導 （？）",
+        text: "現在～跟著直覺走完這9段童話旅途吧！"
+      }
+    ];
+
+    const questionHints = {
+      q1: {
+        badge: "第 1 題",
+        title: "堵住去路的大石頭",
+        desc: "淡淡說前面有顆大石頭把路堵住了，無法繼續前進，這時你會怎麼做？"
+      },
+      q2: {
+        badge: "第 2 題",
+        title: "趕時間的南瓜車",
+        desc: "安安替趕時間的南瓜車急壞了，鐘聲快敲響、輪子再轉下去就會碎掉，你會怎麼做？"
+      },
+      q3: {
+        badge: "第 3 題",
+        title: "迷霧森林與指引鏡",
+        desc: "森林起大霧，指引鏡也看不清前方，迷迷和大家一起迷失方向，這時候你會怎麼做？"
+      },
+      q4: {
+        badge: "第 4 題",
+        title: "音樂廣場的輕快旋律",
+        desc: "七七在音樂廣場聽見輕快的旋律，忍不住跟著搖擺起來，這時候你會怎麼做？"
+      },
+      q5: {
+        badge: "第 5 題",
+        title: "恢復精神的金蘋果",
+        desc: "一一既懷疑金蘋果有詐，又懷疑自己能不能拿到，能幫大家恢復精神的金蘋果，你會怎麼決定？"
+      },
+      q6: {
+        badge: "第 6 題",
+        title: "神燈精靈的一個願望",
+        desc: "神燈精靈說只能許一個解決眼前困境的願望，迷迷擔心選錯，你會許什麼願望呢？"
+      },
+      q7: {
+        badge: "第 7 題",
+        title: "被吃光的記號",
+        desc: "心心努力做的記號全被小鳥吃光了，委屈又怕迷路，面對眼前的狀況你會怎麼做？"
+      },
+      q8: {
+        badge: "第 8 題",
+        title: "清澈湖畔的心事",
+        desc: "一一覺得話語像沉進湖水一樣傳不出去、說出來也沒人懂，面對這座湖你會怎麼做？"
+      },
+      q9: {
+        badge: "第 9 題",
+        title: "結局鐘樓的大門前",
+        desc: "來到結局鐘樓的大門前，一起推開大門之前，面對門內的未知你現在最想怎麼做？"
+      }
+    };
+
+    const q1Choices = [
+      { key: "A", label: "選項 A：觀察石頭縫隙，找木棍一點一點撬鬆清出路！" },
+      { key: "B", label: "選項 B：請艾拉吹響哨子，號召路過的旅人一起幫忙搬！" },
+      { key: "C", label: "選項 C：好累喔……先躺在旁邊放空一會兒，晚點再說啦～" },
+      { key: "D", label: "選項 D：過不去也沒關係，繞路說不定能看到更美的風景！" }
+    ];
+
+    const q1FeedbackByChoice = {
+      A: "太棒了！你順著石縫找到支點，慢慢把大石頭挪開了一條小路<br/>淡淡也點點頭說這樣就能過去了呢！",
+      B: "我吹響哨子成功引來了幾位旅人，大家合力把石頭推到旁邊清出了路<br/>這樣就可以順利通行啦～",
+      C: "我們一起在微涼的空氣中躺著放空了一會兒，緊繃的肩膀好像也慢慢鬆開了耶～<br/>再回過神時，你似乎找到了穿過山谷的輕鬆步調呢～",
+      D: "我們轉身走上旁邊開滿小花的小徑，意外繞過了那顆大石頭！<br/>可以繼續前進，真是可喜可賀呢！"
+    };
+
+    const q1NextGuideText = "你聽，前面傳來一陣鐘聲，我們往那邊前進吧！";
+
+    const q2Choices = [
+      { key: "A", label: "選項 A：先蹲下來檢查裂縫，用細繩和貼布幫輪子固定好！" },
+      { key: "B", label: "選項 B：請艾拉和路邊的小矮人一起幫忙想替代辦法！" },
+      { key: "C", label: "選項 C：趕不上也沒辦法，先陪安安在台階旁喘口氣吧。" },
+      { key: "D", label: "選項 D：輪子裂了也沒關係，說不定能避開麻煩，順其自然吧！" }
+    ];
+
+    const q2FeedbackByChoice = {
+      A: "你仔細把車輪捆紮牢固，南瓜車順利趕在鐘響前出發<br/>安安也鬆了一口氣！真是太厲害了！",
+      B: "在你的號召下，小矮人們搬來備用木輪換上<br/>安安開心地飄了一圈～真是可愛！",
+      C: "你安靜地陪安安在台階旁吹晚風<br/>將焦慮不安的情緒慢慢平復下來了～",
+      D: "聽完你的想法<br/>安安不再那麼緊張不安，心情也跟著變輕鬆了呢～"
+    };
+
+    const q2NextGuideText = "接下來我們順著小路，走進前方的迷霧森林吧！";
+
+    const q3Choices = [
+      { key: "A", label: "選項 A：先把鏡面擦乾淨，再拿樹枝在前面探路，一步一步慢慢摸索！" },
+      { key: "B", label: "選項 B：緊緊跟在艾拉旁邊，順便大喊看看附近有沒有旅人能結伴！" },
+      { key: "C", label: "選項 C：霧這麼大根本看不見，先靠著大樹閉眼休息一會兒，等霧散了再說。" },
+      { key: "D", label: "選項 D：起霧的森林其實滿夢幻的耶，就把這段迷路當成特別的探險吧！" }
+    ];
+
+    const q3FeedbackByChoice = {
+      A: {
+        activeSide: "right",
+        speaker: "✦ 艾拉 嚮導 （？）",
+        text: "擦亮鏡面後，微弱的星光重新指出了小徑！<br/>穩穩地帶著大家走出濃霧，迷迷也跟著安心不少呢～"
+      },
+      B: {
+        activeSide: "right",
+        speaker: "✦ 艾拉 嚮導 （？）",
+        text: "太好了，大家都還在！<br/>看到夥伴們過來，心裡一下子就不害怕了～"
+      },
+      C: {
+        activeSide: "right",
+        speaker: "✦ 艾拉 嚮導 （？）",
+        text: "我們陪著迷迷在溫暖的樹洞裡安靜待了一會兒<br/>等情緒平復後，正好發現有道光剛好照亮了出口！"
+      },
+      D: {
+        activeSide: "right",
+        speaker: "✦ 艾拉 嚮導 （？）",
+        text: "你抱著好奇的心情欣賞霧裡的螢光植物，不知不覺就穿過了森林！<br/>迷迷也被你的輕鬆感染，跟著好奇地張望起來啦～"
+      }
+    };
+
+    const q3NextGuideText = "才走出迷霧，前方就傳來一陣輕快的音樂聲耶！我們往那邊去看看吧！";
+
+    const q4Choices = [
+      { key: "A", label: "選項 A：跟著節拍拍拍手把這首曲子記下來，順便幫大家把氣氛炒熱！" },
+      { key: "B", label: "選項 B：找找廣場裡有沒有其他旅人，一起圍過來跳舞吧！" },
+      { key: "C", label: "選項 C：稍微聽一下旋律就走，我們還得繼續趕路呢。" },
+      { key: "D", label: "選項 D：隨性地轉個圈、晃一晃，不用管舞步，開心就好！" }
+    ];
+
+    const q4FeedbackByChoice = {
+      A: {
+        activeSide: "right",
+        speaker: "✦ 艾拉 嚮導 （？）",
+        text: "跟著節拍拍手好有活力！<br/>七七也開心地跟著晃來晃去，廣場好像一下子亮起來了呢～"
+      },
+      B: {
+        activeSide: "right",
+        speaker: "✦ 艾拉 嚮導 （？）",
+        text: "大家一起隨著音樂起舞，笑聲在廣場上散開<br/>連原本安靜的角落都充滿了溫暖的溫度！"
+      },
+      C: {
+        activeSide: "right",
+        speaker: "✦ 艾拉 嚮導 （？）",
+        text: "只聽了一小段就出發啦～<br/>旋律好像還留在耳邊，腳步也跟著輕快了呢～"
+      },
+      D: {
+        activeSide: "right",
+        speaker: "✦ 艾拉 嚮導 （？）",
+        text: "沒有固定步驟的隨性搖擺最自在了！<br/>這份輕盈的快樂也感染了身邊的大家呢～"
+      }
+    };
+
+    const q4NextGuideText = "聽完這段旋律，肚子也有點餓了<br/>前方好像有一片飄著果香的果園耶！我們一起去看看吧！";
+
+    const q5Choices = [
+      { key: "A", label: "選項 A：我先躲在樹後觀察守衛的巡邏空檔，算準安全時機再過去摘！" },
+      { key: "B", label: "選項 B：艾拉我們跟一一商量一下，大家分工合作、互相掩護一起拿吧！" },
+      { key: "C", label: "選項 C：算了，既然這麼可疑就別冒險了，轉身去別的地方找普通野果就好。" },
+      { key: "D", label: "選項 D：拿不到金蘋果也沒差啦，就算沒拿到也不代表我們能力不好，順其自然！" }
+    ];
+
+    const q5FeedbackByChoice = {
+      A: "你摸清規律後順利拿到了金蘋果！證明一切都在你的掌控中！<br/>一一眨眨眼，自我懷疑的念頭也跟著放下不少呢～",
+      B: "透過團隊合作，你們安全地拿到了金蘋果！<br/>一一發現夥伴是可以信任的！開心地跟著往前走啦～",
+      C: "你果斷放棄高風險的選擇，在旁邊摘了幾顆普通卻香甜的漿果<br/>吃飽喝足後心裡也踏實許多～",
+      D: "一一聽完不再糾結「自己行不行」了，心情舒坦地飄了起來！"
+    };
+
+    const q5NextGuideText = "耶？前方的星空小徑好像亮起了一道溫暖的光芒，我們過去看看吧！";
+
+    const intermissionDialogues = [
+      {
+        speaker: "✦ 艾拉 嚮導 （？）",
+        text: "哇啊！你看前方！！那是一枚散發暖光的 星光翻譯書籤 <br/>上面還寫著「當你願意傾聽內心時，所有的情緒都能被理解」呢！"
+      },
+      {
+        speaker: "✦ 艾拉 嚮導 （？）",
+        text: "將這枚書籤收好吧～！<br/>接下來的路，你也能直接聽懂其他情緒咩的話囉！"
+      }
+    ];
+
+    const q6Choices = [
+      { key: "A", label: "選項 A：我快速列一下現在最急迫的問題，挑一個最關鍵、實用的願望！" },
+      { key: "B", label: "選項 B：艾拉，如果是你，你會許什麼願？我想先聽聽你的建議！" },
+      { key: "C", label: "選項 C：選起來好麻煩喔，我先把燈收進背包放著不管，以後再許一個好願望！" },
+      { key: "D", label: "選項 D：其實現在這樣旅行也滿好的，不用急著許願啦，順其自然吧！" }
+    ];
+
+    const q6FeedbackByChoice = {
+      A: {
+        activeSide: "right",
+        speaker: "✦ 艾拉 嚮導 （？）",
+        text: "你果斷許下了最實用的 夜視星光 願望，整條小路瞬間明亮起來！<br/>迷迷不再糾結，開心地跟著往前飄啦～"
+      },
+      B: {
+        activeSide: "left",
+        speaker: "✦ 迷迷",
+        text: "聽完大家的想法再決定許下 一起走向更輕盈的地方 願望，感覺安心多了！<br/>快繼續接著往前走吧～"
+      },
+      C: {
+        activeSide: "right",
+        speaker: "✦ 艾拉 嚮導 （？）",
+        text: "把選擇題暫時擱置後，腦袋瞬間輕鬆了不少！<br/>我們毫無負擔地繼續往前散步～"
+      },
+      D: {
+        activeSide: "left",
+        speaker: "✦ 迷迷",
+        text: "精靈笑著不見了耶！<br/>原來不一定要做出 最完美的選擇 也沒關係呢！"
+      }
+    };
+
+    const q6NextGuideText = "天空逐漸開始變暗了呢⋯⋯我們要抓緊腳步儘快穿過前面那片森林！";
+
+    const q7Choices = [
+      { key: "A", label: "選項 A：別哭！我看一下周圍的大樹、溪流跟星星方向，重新畫一張地圖！" },
+      { key: "B", label: "選項 B：艾拉——大家——！我趕快大聲呼喊夥伴，希望能盡快會合照應！" },
+      { key: "C", label: "選項 C：先找個溫暖的樹洞躲起來休息吧，難過的時候就先別急著找路了。" },
+      { key: "D", label: "選項 D：沒麵包屑也好，說不定能因此發現一條更好走的新路，別慌！" }
+    ];
+
+    const q7FeedbackByChoice = {
+      A: {
+        activeSide: "right",
+        speaker: "✦ 艾拉 嚮導 （？）",
+        text: "你很快根據自然線索畫出了新路線！<br/>心心擦乾眼淚，跟著我們飄出了樹林～"
+      },
+      B: {
+        activeSide: "left",
+        speaker: "✦ 心心",
+        text: "太好了，大家都還在！<br/>看到夥伴們過來，心裡一下子就有勇氣繼續走下去了～"
+      },
+      C: {
+        activeSide: "right",
+        speaker: "✦ 艾拉 嚮導 （？）",
+        text: "我們陪著心心在溫暖的樹洞裡安靜待了一會兒，等情緒平復後<br/>正好發現有道光剛好照亮了出口！"
+      },
+      D: {
+        activeSide: "left",
+        speaker: "✦ 心心",
+        text: "嗯！說不定新的路線真的比較好走<br/>那我跟你們一起去看看！"
+      }
+    };
+
+    const q7NextGuideText = "哎？走出森林前面有一片好清澈的湖耶！我們快過去看看吧！";
+
+    const q8Choices = [
+      { key: "A", label: "選項 A：說不出來就換種方式！我撿起湖邊的小石子排成圖案、或畫在筆記本上給大家看！" },
+      { key: "B", label: "選項 B：我去找願意耐心傾聽的夥伴，慢慢把心裡的話一點一點講給他聽。" },
+      { key: "C", label: "選項 C：乾脆什麼都不說了，安安靜靜待在湖邊休息，也是不錯的選擇。" },
+      { key: "D", label: "選項 D：沒說出來也沒關係，有些心事本來就像沉在湖底的石子，不需要急著讓所有人都懂。" }
+    ];
+
+    const q8FeedbackByChoice = {
+      A: {
+        activeSide: "right",
+        speaker: "✦ 艾拉 嚮導 （？）",
+        text: "你畫出一張簡單明瞭的小圖卡，大家立刻看懂了你的意思！<br/>這招超有巧思！"
+      },
+      B: {
+        activeSide: "left",
+        speaker: "✦ 一一",
+        text: "你們真的有在聽我說完每一個字……<br/>心裡的石頭好像輕了一點呢！"
+      },
+      C: {
+        activeSide: "right",
+        speaker: "✦ 艾拉 嚮導 （？）",
+        text: "不勉強自己解釋之後，反而省下了好多力氣！<br/>我們安靜地享受著湖邊的微風吧～"
+      },
+      D: {
+        activeSide: "left",
+        speaker: "✦ 一一",
+        text: "「不被完全理解也沒關係」嗎……<br/>嗯，好像確實不用什麼事都向別人證明呢。"
+      }
+    };
+
+    const q8NextGuideText = "再稍微前進一點就能看見結局鐘樓的大門囉！我們快走吧！";
+
+    const q9Choices = [
+      { key: "A", label: "選項 A：我想先確認一下門上的星紋與方向，做好準備再穩穩推開大門！" },
+      { key: "B", label: "選項 B：艾拉，這一路謝謝你陪著我，我們一起數一二三、並肩推開這扇門吧！" },
+      { key: "C", label: "選項 C：走了一整路有點累了，我想先在門前的台階坐一下、深呼吸喘口氣再進去。" },
+      { key: "D", label: "選項 D：不管門後面是什麼樣子，順其自然走進去就對了，走吧！" }
+    ];
+
+    const q9FeedbackByChoice = {
+      A: "你細心地看清了門扉上的紋路，伸手穩穩推開了沉重的大門！<br/>溫暖的星光瞬間傾瀉而出，就像是在肯定你這一路的選擇",
+      B: "好呀！一、二、三——<br/>在我們並肩推開大門的那一刻，星光溫柔地包圍了我們呢～",
+      C: "你靠在台階邊安靜地喘了口氣，讓緊繃的肩膀徹底放鬆下來。<br/>休息夠了之後，結局鐘樓的大門也溫柔地為我們敞開了呢～",
+      D: "你帶著一派輕鬆的笑容直接推開了門！<br/>沒有半點猶豫，溫暖的星光瞬間就灑落下來了呢～"
+    };
+
+    const q9NextGuideText = "大門已經為我們打開了，一起走向故事的結局吧！";
+
+    const endingDialogues = [
+      {
+        src: "艾拉.png",
+        alt: "艾拉",
+        isSheep: false,
+        speaker: "✦ 艾拉 嚮導 （？）",
+        text: "歡迎來到《童話烏托邦》的結局！<br/>剛剛走過的每一片風景、每一次的選擇，都變成暖暖的星光收進這本書裡囉～！"
+      },
+      {
+        src: "艾拉.png",
+        alt: "艾拉",
+        isSheep: false,
+        speaker: "✦ 艾拉 嚮導 童夢書靈",
+        text: "對了，還記得我的（？）嗎？<br/>其實⋯我是這本書裡陪著一起守候旅人的童夢書靈哦～！聽起來很厲害吧～嘿嘿（小驕傲）"
+      },
+      {
+        src: "艾拉.png",
+        alt: "艾拉",
+        isSheep: false,
+        speaker: "✦ 艾拉 嚮導 童夢書靈",
+        text: "這一路陪著你的情緒咩們，也湊在營火邊想跟你說幾句悄悄話呢～"
+      },
+      {
+        src: "淡淡.png",
+        alt: "淡淡",
+        isSheep: true,
+        speaker: "✦ 淡淡",
+        text: "慢一點也沒關係，你已經走得很穩了。"
+      },
+      {
+        src: "安安.png",
+        alt: "安安",
+        isSheep: true,
+        speaker: "✦ 安安",
+        text: "願接下來的日子，少一點慌張，多一點安心。"
+      },
+      {
+        src: "迷迷.png",
+        alt: "迷迷",
+        isSheep: true,
+        speaker: "✦ 迷迷",
+        text: "就算暫時看不清方向，身邊也永遠有光陪著你。"
+      },
+      {
+        src: "七七.png",
+        alt: "七七",
+        isSheep: true,
+        speaker: "✦ 七七",
+        text: "該生氣、該喊停的時候就大聲說出來，不用一直忍著！"
+      },
+      {
+        src: "一一.png",
+        alt: "一一",
+        isSheep: true,
+        speaker: "✦ 一一",
+        text: "不用急著把每個問號都解開，就算帶著一點懷疑往前走<br/>世界也不會爆炸的！"
+      },
+      {
+        src: "心心.png",
+        alt: "心心",
+        isSheep: true,
+        speaker: "✦ 心心",
+        text: "難過的時候可以哭出來喔，願你的心裡常常暖暖的。"
+      },
+      {
+        src: "艾拉.png",
+        alt: "艾拉",
+        isSheep: false,
+        speaker: "✦ 艾拉 嚮導 童夢書靈",
+        text: "只要你想喘口氣的時候，《童話烏托邦》隨時都為你開啟喔！<br/>來看看這趟旅程為你寫下的專屬故事吧～"
+      }
+    ];
+
+    const singleStyleMeta = {
+      A: {
+        name: "問題解決型",
+        shortLabel: "問題解決",
+        stamp: "✦ 星芒開路印章",
+        chips: ["主動解題", "行動理路", "穩步突破"],
+        explanation: "在童話旅程中，你習慣先看清眼前卡住的地方，動手找方法、理順步驟或試著把問題解開。當遇到石頭、迷霧或突發狀況時，你不容易停在原地乾著急，而是傾向用實際行動替自己與夥伴往前推進。",
+        note: "小叮嚀：把事情理順很有力量，不過偶爾遇到還沒找到解法的時刻，先喘口氣也完全沒關係。"
+      },
+      B: {
+        name: "尋求支持型",
+        shortLabel: "尋求支持",
+        stamp: "✦ 夥伴同行印章",
+        chips: ["結伴商量", "溫柔傾訴", "互相照應"],
+        explanation: "你很懂得在旅途中與身邊的人連結、商量與互相照應。面對未知或情緒起伏時，你願意開口找夥伴聊聊、一起想辦法，知道在童話小路上有人陪著走、有人聽自己說話，會讓心裡更穩當。",
+        note: "小叮嚀：和夥伴一起走很溫暖，同時也可以試著留一點安靜的時間，聽聽自己心裡最真實的聲音。"
+      },
+      C: {
+        name: "情緒迴避型",
+        shortLabel: "情緒迴避",
+        stamp: "✦ 樹洞留白印章",
+        chips: ["先留白緩衝", "保護能量", "不被當下淹沒"],
+        explanation: "當氣氛緊繃、壓力變大或情緒太滿時，你會先拉開距離、放空或暫時退一步，不急著在當下硬撐或立刻做決定。這樣的抽離與留白，其實是在幫你保留能量，避免自己被眼前的混亂淹沒。",
+        note: "小叮嚀：暫時退一步不是偷懶，而是給自己一點緩衝；等力氣回來一點，再挑一件小事慢慢走就好。"
+      },
+      D: {
+        name: "自我調適型",
+        shortLabel: "自我調適",
+        stamp: "✦ 轉念微光印章",
+        chips: ["換個角度看", "順流調整", "溫柔轉念"],
+        explanation: "你擅長換個角度看風景、調整內心的解讀方式，並順著當下的節奏接納變化。就算路沒有照原本想的走，你也容易在轉念之間找到比較舒服的立足點，讓沉重的時刻慢慢變得輕盈。",
+        note: "小叮嚀：溫柔地轉念很棒，但也別急著逼自己「一定要想開」；偶爾承認委屈或卡住，也很正常。"
+      }
+    };
+
+    let mode = "cover";
+    let stepIndex = 0;
+    let intermissionStepIndex = 0;
+    let endingStepIndex = 0;
+    let hasObtainedBookmark = false;
+    let isEnteringStory = false;
+    let isAdvancing = false;
+    let currentShareSummary = "";
+    let currentResultView = null;
+    const playerChoices = {};
+
+    /* 同步中場書籤道具顯示狀態（中場書籤過完後顯示於對話框內右側） */
+    function updateEquippedBookmark() {
+      const hiddenModes = ["cover", "result_bookmark"];
+      const shouldShow = hasObtainedBookmark && !hiddenModes.includes(mode);
+      equippedBookmarkItem.classList.toggle("visible", shouldShow);
+      if (!shouldShow) {
+        equippedBookmarkItem.classList.remove("show-tip");
+      }
+    }
+
+    equippedBookmarkItem.addEventListener("click", (e) => {
+      e.stopPropagation();
+      equippedBookmarkItem.classList.toggle("show-tip");
+    });
+
+    /* 依目前狀態更新進度條顯示、節點與連線 */
+    function updateQuestProgress() {
+      const hiddenModes = ["cover", "ending", "ending_done_action", "result_bookmark"];
+      const shouldShow = !hiddenModes.includes(mode);
+      questProgressBar.classList.toggle("visible", shouldShow);
+
+      if (!shouldShow) {
+        progressSteps.forEach((el) => el.classList.remove("reached", "current"));
+        progressDiamond.classList.remove("active");
+        progressFillLine.style.width = "0%";
+        return;
+      }
+
+      let currentStep = 0;
+      let diamondActive = false;
+
+      if (mode.startsWith("q1_")) currentStep = 1;
+      else if (mode.startsWith("q2_")) currentStep = 2;
+      else if (mode.startsWith("q3_")) currentStep = 3;
+      else if (mode.startsWith("q4_")) currentStep = 4;
+      else if (mode.startsWith("q5_")) currentStep = 5;
+      else if (mode === "intermission" || mode === "intermission_done_action") {
+        currentStep = 5;
+        diamondActive = true;
+      } else if (mode.startsWith("q6_")) {
+        currentStep = 6;
+        diamondActive = true;
+      } else if (mode.startsWith("q7_")) {
+        currentStep = 7;
+        diamondActive = true;
+      } else if (mode.startsWith("q8_")) {
+        currentStep = 8;
+        diamondActive = true;
+      } else if (mode.startsWith("q9_")) {
+        currentStep = 9;
+        diamondActive = true;
+      }
+
+      progressSteps.forEach((el) => {
+        const s = Number(el.dataset.step);
+        const isReached = currentStep >= 1 && s <= currentStep;
+        const isCurrent = !diamondActive && s === currentStep;
+        el.classList.toggle("reached", isReached);
+        el.classList.toggle("current", isCurrent);
+      });
+
+      progressDiamond.classList.toggle("active", diamondActive);
+
+      let anchorEl = null;
+      if (currentStep === 9) {
+        anchorEl = progressSteps[8];
+      } else if (currentStep >= 6) {
+        anchorEl = progressSteps[currentStep - 1];
+      } else if (diamondActive) {
+        anchorEl = progressDiamond;
+      } else if (currentStep >= 1) {
+        anchorEl = progressSteps[currentStep - 1];
+      }
+
+      requestAnimationFrame(() => {
+        const wrapRect = progressTrackWrap.getBoundingClientRect();
+        const lineStart = 12;
+        const maxWidth = Math.max(0, wrapRect.width - 24);
+        if (!anchorEl || wrapRect.width === 0) {
+          progressFillLine.style.width = "0%";
+          return;
+        }
+        const anchorRect = anchorEl.getBoundingClientRect();
+        const anchorCenter = anchorRect.left + anchorRect.width / 2 - wrapRect.left;
+        const targetW = Math.max(0, Math.min(maxWidth, anchorCenter - lineStart));
+        progressFillLine.style.width = `${targetW}px`;
+      });
+    }
+
+    function getPublicSiteUrl() {
+      const { protocol, hostname, href } = window.location;
+      const isHostedWeb =
+        (protocol === "http:" || protocol === "https:") &&
+        hostname !== "127.0.0.1" &&
+        hostname !== "localhost";
+      return isHostedWeb ? href : "";
+    }
+
+    function renderChoices(questionKey, list) {
+      const hint = questionHints[questionKey];
+      if (hint) {
+        questionHintBadge.textContent = hint.badge;
+        questionHintTitle.textContent = hint.title;
+        questionHintDesc.textContent = hint.desc;
+      }
+
+      choiceList.innerHTML = "";
+      list.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.dataset.choice = opt.key;
+        btn.textContent = opt.label;
+        btn.addEventListener("click", () => {
+          if (isAdvancing) return;
+          playerChoices[questionKey] = opt.key;
+          if (questionKey === "q1") {
+            showQuestion1Feedback(opt.key);
+          } else if (questionKey === "q2") {
+            showQuestion2Feedback(opt.key);
+          } else if (questionKey === "q3") {
+            showQuestion3Feedback(opt.key);
+          } else if (questionKey === "q4") {
+            showQuestion4Feedback(opt.key);
+          } else if (questionKey === "q5") {
+            showQuestion5Feedback(opt.key);
+          } else if (questionKey === "q6") {
+            showQuestion6Feedback(opt.key);
+          } else if (questionKey === "q7") {
+            showQuestion7Feedback(opt.key);
+          } else if (questionKey === "q8") {
+            showQuestion8Feedback(opt.key);
+          } else if (questionKey === "q9") {
+            showQuestion9Feedback(opt.key);
+          }
+        });
+        choiceList.appendChild(btn);
+      });
+    }
+
+    function setDuoSpeakers(leftSrc, leftAlt, rightSrc, rightAlt, activeSide) {
+      portraitArea.classList.remove("visible", "sheep-solo");
+      portraitArea.style.display = "none";
+
+      duoPortraitArea.style.display = "flex";
+      leftCharacterImg.src = leftSrc;
+      leftCharacterImg.alt = leftAlt;
+      rightCharacterImg.src = rightSrc;
+      rightCharacterImg.alt = rightAlt;
+
+      leftCharacterSlot.classList.toggle("speaker-active", activeSide === "left");
+      leftCharacterSlot.classList.toggle("speaker-dimmed", activeSide !== "left");
+
+      rightCharacterSlot.classList.toggle("speaker-active", activeSide === "right");
+      rightCharacterSlot.classList.toggle("speaker-dimmed", activeSide !== "right");
+
+      requestAnimationFrame(() => {
+        duoPortraitArea.classList.add("visible");
+      });
+    }
+
+    function setSingleSpeaker(src, alt, isSheep = false) {
+      duoPortraitArea.classList.remove("visible");
+      duoPortraitArea.style.display = "none";
+
+      portraitArea.classList.toggle("sheep-solo", isSheep);
+      portraitArea.style.display = "flex";
+      singleCharacterImg.src = src;
+      singleCharacterImg.alt = alt;
+
+      requestAnimationFrame(() => {
+        portraitArea.classList.add("visible");
+      });
+    }
+
+    function playBookSequence() {
+      requestAnimationFrame(() => {
+        bookCard.classList.add("far");
+      });
+
+      setTimeout(() => {
+        bookCard.classList.add("near");
+      }, 450);
+
+      setTimeout(() => {
+        bookCard.classList.add("spread-open");
+        flipLeaf.classList.add("turning");
+      }, 2550);
+
+      setTimeout(() => {
+        bookCard.classList.remove("spread-open");
+        bookCard.classList.add("focus-right-page");
+      }, 3850);
+
+      setTimeout(() => {
+        centerContent.classList.add("revealed");
+      }, 4850);
+
+      setTimeout(() => {
+        btnStart.classList.add("revealed");
+      }, 5350);
+    }
+
+    function renderDialogueStep(index) {
+      const item = introDialogues[index];
+      nameplate.textContent = item.speaker;
+      dialogueText.innerHTML = item.text;
+    }
+
+    function renderIntermissionStep(index) {
+      const item = intermissionDialogues[index];
+      nameplate.textContent = item.speaker;
+      dialogueText.innerHTML = item.text;
+    }
+
+    function renderEndingStep(index) {
+      const item = endingDialogues[index];
+      setSingleSpeaker(item.src, item.alt, item.isSheep);
+      nameplate.textContent = item.speaker;
+      dialogueText.innerHTML = item.text;
+    }
+
+    function startIntroSequence() {
+      mode = "intro";
+      updateQuestProgress();
+      updateEquippedBookmark();
+      stage.classList.remove("result-night-mode");
+      stage.classList.add("story-mode");
+      storyScreen.classList.add("active");
+      bgLayer.classList.remove("welcome-starry-bg");
+      bgLayer.classList.add("forest-bg");
+      bgLayer.classList.remove("soft-dimmed");
+
+      duoPortraitArea.classList.remove("visible");
+      duoPortraitArea.style.display = "none";
+      portraitArea.classList.remove("sheep-solo");
+      portraitArea.style.display = "flex";
+      singleCharacterImg.src = "艾拉.png";
+      singleCharacterImg.alt = "艾拉";
+
+      whiteFeather.classList.remove("flash-in");
+      whiteFeather.classList.add("fade-out");
+
+      setTimeout(() => {
+        bgLayer.classList.add("soft-dimmed");
+        renderDialogueStep(0);
+        portraitArea.classList.add("visible");
+        dialogueWrapper.classList.add("visible");
+        isAdvancing = false;
+      }, 850);
+    }
+
+    /* 第 1 題 */
+    function startQuestion1() {
+      mode = "q1_prompt";
+      updateQuestProgress();
+      updateEquippedBookmark();
+      isAdvancing = true;
+
+      portraitArea.classList.remove("visible");
+      duoPortraitArea.classList.remove("visible");
+      dialogueWrapper.classList.remove("visible");
+      choiceScreen.classList.remove("active");
+      actionScreen.classList.remove("active");
+
+      whiteFeather.classList.remove("fade-out");
+      whiteFeather.classList.add("flash-in");
+
+      setTimeout(() => {
+        bgLayer.classList.remove("forest-bg");
+        bgLayer.classList.add("q1-bg");
+        bgLayer.classList.remove("soft-dimmed");
+        storyScreen.classList.add("active");
+
+        whiteFeather.classList.remove("flash-in");
+        whiteFeather.classList.add("fade-out");
+      }, 360);
+
+      setTimeout(() => {
+        bgLayer.classList.add("soft-dimmed");
+        setDuoSpeakers("淡淡.png", "淡淡", "艾拉.png", "艾拉", "left");
+        nameplate.textContent = "✦ 淡淡";
+        dialogueText.innerHTML = "唉⋯⋯前面這顆大石頭把路堵住了，這樣就無法繼續前進了......<br/>這位旅人，你會怎麼做呢？";
+        dialogueWrapper.classList.add("visible");
+        isAdvancing = false;
+      }, 1150);
+    }
+
+    function openQuestion1Choices() {
+      mode = "q1_choice";
+      updateQuestProgress();
+      isAdvancing = true;
+      portraitArea.classList.remove("visible");
+      duoPortraitArea.classList.remove("visible");
+      dialogueWrapper.classList.remove("visible");
+
+      renderChoices("q1", q1Choices);
+
+      setTimeout(() => {
+        bgLayer.classList.remove("soft-dimmed");
+        choiceScreen.classList.add("active");
+        isAdvancing = false;
+      }, 360);
+    }
+
+    function showQuestion1Feedback(choiceKey) {
+      mode = "q1_feedback";
+      updateQuestProgress();
+      isAdvancing = true;
+      choiceScreen.classList.remove("active");
+
+      setTimeout(() => {
+        bgLayer.classList.add("soft-dimmed");
+        setDuoSpeakers("淡淡.png", "淡淡", "艾拉.png", "艾拉", "right");
+        nameplate.textContent = "✦ 艾拉 嚮導 （？）";
+        dialogueText.innerHTML = q1FeedbackByChoice[choiceKey] || "";
+        dialogueWrapper.classList.add("visible");
+        isAdvancing = false;
+      }, 360);
+    }
+
+    /* 第 2 題 */
+    function startQuestion2() {
+      mode = "q2_an_speaking";
+      updateQuestProgress();
+      updateEquippedBookmark();
+      isAdvancing = true;
+
+      portraitArea.classList.remove("visible");
+      duoPortraitArea.classList.remove("visible");
+      dialogueWrapper.classList.remove("visible");
+      choiceScreen.classList.remove("active");
+      actionScreen.classList.remove("active");
+
+      whiteFeather.classList.remove("fade-out");
+      whiteFeather.classList.add("flash-in");
+
+      setTimeout(() => {
+        bgLayer.classList.remove("forest-bg", "q1-bg");
+        bgLayer.classList.add("q2-bg");
+        bgLayer.classList.remove("soft-dimmed");
+        storyScreen.classList.add("active");
+
+        whiteFeather.classList.remove("flash-in");
+        whiteFeather.classList.add("fade-out");
+      }, 360);
+
+      setTimeout(() => {
+        bgLayer.classList.add("soft-dimmed");
+        setDuoSpeakers("安安.png", "安安", "艾拉.png", "艾拉", "left");
+        nameplate.textContent = "✦ 安安";
+        dialogueText.innerHTML = "咩咩！咩咩咩！";
+        dialogueWrapper.classList.add("visible");
+        isAdvancing = false;
+      }, 1150);
+    }
+
+    function openQuestion2Choices() {
+      mode = "q2_choice";
+      updateQuestProgress();
+      isAdvancing = true;
+      portraitArea.classList.remove("visible");
+      duoPortraitArea.classList.remove("visible");
+      dialogueWrapper.classList.remove("visible");
+
+      renderChoices("q2", q2Choices);
+
+      setTimeout(() => {
+        bgLayer.classList.remove("soft-dimmed");
+        choiceScreen.classList.add("active");
+        isAdvancing = false;
+      }, 360);
+    }
+
+    function showQuestion2Feedback(choiceKey) {
+      mode = "q2_feedback";
+      updateQuestProgress();
+      isAdvancing = true;
+      choiceScreen.classList.remove("active");
+
+      setTimeout(() => {
+        bgLayer.classList.add("soft-dimmed");
+        setDuoSpeakers("安安.png", "安安", "艾拉.png", "艾拉", "right");
+        nameplate.textContent = "✦ 艾拉 嚮導 （？）";
+        dialogueText.innerHTML = q2FeedbackByChoice[choiceKey] || "";
+        dialogueWrapper.classList.add("visible");
+        isAdvancing = false;
+      }, 360);
+    }
+
+    /* 第 3 題 */
+    function startQuestion3() {
+      mode = "q3_mi_speaking";
+      updateQuestProgress();
+      updateEquippedBookmark();
+      isAdvancing = true;
+
+      portraitArea.classList.remove("visible");
+      duoPortraitArea.classList.remove("visible");
+      dialogueWrapper.classList.remove("visible");
+      choiceScreen.classList.remove("active");
+      actionScreen.classList.remove("active");
+
+      whiteFeather.classList.remove("fade-out");
+      whiteFeather.classList.add("flash-in");
+
+      setTimeout(() => {
+        bgLayer.classList.remove("forest-bg", "q1-bg", "q2-bg");
+        bgLayer.classList.add("q3-bg");
+        bgLayer.classList.remove("soft-dimmed");
+        storyScreen.classList.add("active");
+
+        whiteFeather.classList.remove("flash-in");
+        whiteFeather.classList.add("fade-out");
+      }, 360);
+
+      setTimeout(() => {
+        bgLayer.classList.add("soft-dimmed");
+        setDuoSpeakers("迷迷.png", "迷迷", "艾拉.png", "艾拉", "left");
+        nameplate.textContent = "✦ 迷迷";
+        dialogueText.innerHTML = "咩？咩……";
+        dialogueWrapper.classList.add("visible");
+        isAdvancing = false;
+      }, 1150);
+    }
+
+    function openQuestion3Choices() {
+      mode = "q3_choice";
+      updateQuestProgress();
+      isAdvancing = true;
+      portraitArea.classList.remove("visible");
+      duoPortraitArea.classList.remove("visible");
+      dialogueWrapper.classList.remove("visible");
+
+      renderChoices("q3", q3Choices);
+
+      setTimeout(() => {
+        bgLayer.classList.remove("soft-dimmed");
+        choiceScreen.classList.add("active");
+        isAdvancing = false;
+      }, 360);
+    }
+
+    function showQuestion3Feedback(choiceKey) {
+      mode = "q3_feedback";
+      updateQuestProgress();
+      isAdvancing = true;
+      choiceScreen.classList.remove("active");
+
+      const fb = q3FeedbackByChoice[choiceKey] || {
+        activeSide: "right",
+        speaker: "✦ 艾拉 嚮導 （？）",
+        text: ""
+      };
+
+      setTimeout(() => {
+        bgLayer.classList.add("soft-dimmed");
+        setDuoSpeakers("迷迷.png", "迷迷", "艾拉.png", "艾拉", fb.activeSide);
+        nameplate.textContent = fb.speaker;
+        dialogueText.innerHTML = fb.text;
+        dialogueWrapper.classList.add("visible");
+        isAdvancing = false;
+      }, 360);
+    }
+
+    /* 第 4 題 */
+    function startQuestion4() {
+      mode = "q4_qi_speaking";
+      updateQuestProgress();
+      updateEquippedBookmark();
+      isAdvancing = true;
+
+      portraitArea.classList.remove("visible");
+      duoPortraitArea.classList.remove("visible");
+      dialogueWrapper.classList.remove("visible");
+      choiceScreen.classList.remove("active");
+      actionScreen.classList.remove("active");
+
+      whiteFeather.classList.remove("fade-out");
+      whiteFeather.classList.add("flash-in");
+
+      setTimeout(() => {
+        bgLayer.classList.remove("forest-bg", "q1-bg", "q2-bg", "q3-bg");
+        bgLayer.classList.add("q4-bg");
+        bgLayer.classList.remove("soft-dimmed");
+        storyScreen.classList.add("active");
+
+        whiteFeather.classList.remove("flash-in");
+        whiteFeather.classList.add("fade-out");
+      }, 360);
+
+      setTimeout(() => {
+        bgLayer.classList.add("soft-dimmed");
+        setDuoSpeakers("七七.png", "七七", "艾拉.png", "艾拉", "left");
+        nameplate.textContent = "✦ 七七";
+        dialogueText.innerHTML = "咩～咩咩咩！";
+        dialogueWrapper.classList.add("visible");
+        isAdvancing = false;
+      }, 1150);
+    }
+
+    function openQuestion4Choices() {
+      mode = "q4_choice";
+      updateQuestProgress();
+      isAdvancing = true;
+      portraitArea.classList.remove("visible");
+      duoPortraitArea.classList.remove("visible");
+      dialogueWrapper.classList.remove("visible");
+
+      renderChoices("q4", q4Choices);
+
+      setTimeout(() => {
+        bgLayer.classList.remove("soft-dimmed");
+        choiceScreen.classList.add("active");
+        isAdvancing = false;
+      }, 360);
+    }
+
+    function showQuestion4Feedback(choiceKey) {
+      mode = "q4_feedback";
+      updateQuestProgress();
+      isAdvancing = true;
+      choiceScreen.classList.remove("active");
+
+      const fb = q4FeedbackByChoice[choiceKey] || {
+        activeSide: "right",
+        speaker: "✦ 艾拉 嚮導 （？）",
+        text: ""
+      };
+
+      setTimeout(() => {
+        bgLayer.classList.add("soft-dimmed");
+        setDuoSpeakers("七七.png", "七七", "艾拉.png", "艾拉", fb.activeSide);
+        nameplate.textContent = fb.speaker;
+        dialogueText.innerHTML = fb.text;
+        dialogueWrapper.classList.add("visible");
+        isAdvancing = false;
+      }, 360);
+    }
+
+    /* 第 5 題 */
+    function startQuestion5() {
+      mode = "q5_yi_speaking";
+      updateQuestProgress();
+      updateEquippedBookmark();
+      isAdvancing = true;
+
+      portraitArea.classList.remove("visible");
+      duoPortraitArea.classList.remove("visible");
+      dialogueWrapper.classList.remove("visible");
+      choiceScreen.classList.remove("active");
+      actionScreen.classList.remove("active");
+
+      whiteFeather.classList.remove("fade-out");
+      whiteFeather.classList.add("flash-in");
+
+      setTimeout(() => {
+        bgLayer.classList.remove("forest-bg", "q1-bg", "q2-bg", "q3-bg", "q4-bg");
+        bgLayer.classList.add("q5-bg");
+        bgLayer.classList.remove("soft-dimmed");
+        storyScreen.classList.add("active");
+
+        whiteFeather.classList.remove("flash-in");
+        whiteFeather.classList.add("fade-out");
+      }, 360);
+
+      setTimeout(() => {
+        bgLayer.classList.add("soft-dimmed");
+        setDuoSpeakers("一一.png", "一一", "艾拉.png", "艾拉", "left");
+        nameplate.textContent = "✦ 一一";
+        dialogueText.innerHTML = "咩～？咩咩？";
+        dialogueWrapper.classList.add("visible");
+        isAdvancing = false;
+      }, 1150);
+    }
+
+    function openQuestion5Choices() {
+      mode = "q5_choice";
+      updateQuestProgress();
+      isAdvancing = true;
+      portraitArea.classList.remove("visible");
+      duoPortraitArea.classList.remove("visible");
+      dialogueWrapper.classList.remove("visible");
+
+      renderChoices("q5", q5Choices);
+
+      setTimeout(() => {
+        bgLayer.classList.remove("soft-dimmed");
+        choiceScreen.classList.add("active");
+        isAdvancing = false;
+      }, 360);
+    }
+
+    function showQuestion5Feedback(choiceKey) {
+      mode = "q5_feedback";
+      updateQuestProgress();
+      isAdvancing = true;
+      choiceScreen.classList.remove("active");
+
+      setTimeout(() => {
+        bgLayer.classList.add("soft-dimmed");
+        setDuoSpeakers("一一.png", "一一", "艾拉.png", "艾拉", "right");
+        nameplate.textContent = "✦ 艾拉 嚮導 （？）";
+        dialogueText.innerHTML = q5FeedbackByChoice[choiceKey] || "";
+        dialogueWrapper.classList.add("visible");
+        isAdvancing = false;
+      }, 360);
+    }
+
+    /* 中場書籤 */
+    function startIntermissionBookmark() {
+      mode = "intermission";
+      updateQuestProgress();
+      updateEquippedBookmark();
+      intermissionStepIndex = 0;
+      isAdvancing = true;
+
+      portraitArea.classList.remove("visible");
+      duoPortraitArea.classList.remove("visible");
+      dialogueWrapper.classList.remove("visible");
+      choiceScreen.classList.remove("active");
+      actionScreen.classList.remove("active");
+
+      whiteFeather.classList.remove("fade-out");
+      whiteFeather.classList.add("flash-in");
+
+      setTimeout(() => {
+        bgLayer.classList.remove("forest-bg", "q1-bg", "q2-bg", "q3-bg", "q4-bg", "q5-bg");
+        bgLayer.classList.add("intermission-bg");
+        bgLayer.classList.remove("soft-dimmed");
+        storyScreen.classList.add("active");
+
+        duoPortraitArea.classList.remove("visible");
+        duoPortraitArea.style.display = "none";
+        portraitArea.classList.remove("sheep-solo");
+        portraitArea.style.display = "flex";
+        singleCharacterImg.src = "艾拉.png";
+        singleCharacterImg.alt = "艾拉";
+
+        whiteFeather.classList.remove("flash-in");
+        whiteFeather.classList.add("fade-out");
+      }, 360);
+
+      setTimeout(() => {
+        bgLayer.classList.add("soft-dimmed");
+        renderIntermissionStep(0);
+        portraitArea.classList.add("visible");
+        dialogueWrapper.classList.add("visible");
+        isAdvancing = false;
+      }, 1150);
+    }
+
+    /* 第 6 題 */
+    function startQuestion6() {
+      mode = "q6_ai_speaking";
+      updateQuestProgress();
+      updateEquippedBookmark();
+      isAdvancing = true;
+
+      portraitArea.classList.remove("visible");
+      duoPortraitArea.classList.remove("visible");
+      dialogueWrapper.classList.remove("visible");
+      choiceScreen.classList.remove("active");
+      actionScreen.classList.remove("active");
+
+      whiteFeather.classList.remove("fade-out");
+      whiteFeather.classList.add("flash-in");
+
+      setTimeout(() => {
+        bgLayer.classList.remove("forest-bg", "q1-bg", "q2-bg", "q3-bg", "q4-bg", "q5-bg", "intermission-bg");
+        bgLayer.classList.add("q6-bg");
+        bgLayer.classList.remove("soft-dimmed");
+        storyScreen.classList.add("active");
+
+        whiteFeather.classList.remove("flash-in");
+        whiteFeather.classList.add("fade-out");
+      }, 360);
+
+      setTimeout(() => {
+        bgLayer.classList.add("soft-dimmed");
+        setDuoSpeakers("迷迷.png", "迷迷", "艾拉.png", "艾拉", "right");
+        nameplate.textContent = "✦ 艾拉 嚮導 （？）";
+        dialogueText.innerHTML = "哇！前面有個神燈耶！<br/>哦？這個神燈裡的精靈說可以許一個解決眼前困境的願望呢！";
+        dialogueWrapper.classList.add("visible");
+        isAdvancing = false;
+      }, 1150);
+    }
+
+    function openQuestion6Choices() {
+      mode = "q6_choice";
+      updateQuestProgress();
+      updateEquippedBookmark();
+      isAdvancing = true;
+      portraitArea.classList.remove("visible");
+      duoPortraitArea.classList.remove("visible");
+      dialogueWrapper.classList.remove("visible");
+
+      renderChoices("q6", q6Choices);
+
+      setTimeout(() => {
+        bgLayer.classList.remove("soft-dimmed");
+        choiceScreen.classList.add("active");
+        isAdvancing = false;
+      }, 360);
+    }
+
+    function showQuestion6Feedback(choiceKey) {
+      mode = "q6_feedback";
+      updateQuestProgress();
+      isAdvancing = true;
+      choiceScreen.classList.remove("active");
+
+      const fb = q6FeedbackByChoice[choiceKey] || {
+        activeSide: "right",
+        speaker: "✦ 艾拉 嚮導 （？）",
+        text: ""
+      };
+
+      setTimeout(() => {
+        bgLayer.classList.add("soft-dimmed");
+        setDuoSpeakers("迷迷.png", "迷迷", "艾拉.png", "艾拉", fb.activeSide);
+        nameplate.textContent = fb.speaker;
+        dialogueText.innerHTML = fb.text;
+        dialogueWrapper.classList.add("visible");
+        isAdvancing = false;
+      }, 360);
+    }
+
+    /* 第 7 題 */
+    function startQuestion7() {
+      mode = "q7_xin_speaking";
+      updateQuestProgress();
+      updateEquippedBookmark();
+      isAdvancing = true;
+
+      portraitArea.classList.remove("visible");
+      duoPortraitArea.classList.remove("visible");
+      dialogueWrapper.classList.remove("visible");
+      choiceScreen.classList.remove("active");
+      actionScreen.classList.remove("active");
+
+      whiteFeather.classList.remove("fade-out");
+      whiteFeather.classList.add("flash-in");
+
+      setTimeout(() => {
+        bgLayer.classList.remove("forest-bg", "q1-bg", "q2-bg", "q3-bg", "q4-bg", "q5-bg", "intermission-bg", "q6-bg");
+        bgLayer.classList.add("q7-bg");
+        bgLayer.classList.remove("soft-dimmed");
+        storyScreen.classList.add("active");
+
+        whiteFeather.classList.remove("flash-in");
+        whiteFeather.classList.add("fade-out");
+      }, 360);
+
+      setTimeout(() => {
+        bgLayer.classList.add("soft-dimmed");
+        setDuoSpeakers("心心.png", "心心", "艾拉.png", "艾拉", "left");
+        nameplate.textContent = "✦ 心心";
+        dialogueText.innerHTML = "嗚……明明很努力做了記號，結果全被小鳥吃光了<br/>好委屈、好想哭喔……我們是不是走不出去了？";
+        dialogueWrapper.classList.add("visible");
+        isAdvancing = false;
+      }, 1150);
+    }
+
+    function openQuestion7Choices() {
+      mode = "q7_choice";
+      updateQuestProgress();
+      updateEquippedBookmark();
+      isAdvancing = true;
+      portraitArea.classList.remove("visible");
+      duoPortraitArea.classList.remove("visible");
+      dialogueWrapper.classList.remove("visible");
+
+      renderChoices("q7", q7Choices);
+
+      setTimeout(() => {
+        bgLayer.classList.remove("soft-dimmed");
+        choiceScreen.classList.add("active");
+        isAdvancing = false;
+      }, 360);
+    }
+
+    function showQuestion7Feedback(choiceKey) {
+      mode = "q7_feedback";
+      updateQuestProgress();
+      isAdvancing = true;
+      choiceScreen.classList.remove("active");
+
+      const fb = q7FeedbackByChoice[choiceKey] || {
+        activeSide: "right",
+        speaker: "✦ 艾拉 嚮導 （？）",
+        text: ""
+      };
+
+      setTimeout(() => {
+        bgLayer.classList.add("soft-dimmed");
+        setDuoSpeakers("心心.png", "心心", "艾拉.png", "艾拉", fb.activeSide);
+        nameplate.textContent = fb.speaker;
+        dialogueText.innerHTML = fb.text;
+        dialogueWrapper.classList.add("visible");
+        isAdvancing = false;
+      }, 360);
+    }
+
+    /* 第 8 題 */
+    function startQuestion8() {
+      mode = "q8_yi_speaking";
+      updateQuestProgress();
+      updateEquippedBookmark();
+      isAdvancing = true;
+
+      portraitArea.classList.remove("visible");
+      duoPortraitArea.classList.remove("visible");
+      dialogueWrapper.classList.remove("visible");
+      choiceScreen.classList.remove("active");
+      actionScreen.classList.remove("active");
+
+      whiteFeather.classList.remove("fade-out");
+      whiteFeather.classList.add("flash-in");
+
+      setTimeout(() => {
+        bgLayer.classList.remove("forest-bg", "q1-bg", "q2-bg", "q3-bg", "q4-bg", "q5-bg", "intermission-bg", "q6-bg", "q7-bg");
+        bgLayer.classList.add("q8-bg");
+        bgLayer.classList.remove("soft-dimmed");
+        storyScreen.classList.add("active");
+
+        whiteFeather.classList.remove("flash-in");
+        whiteFeather.classList.add("fade-out");
+      }, 360);
+
+      setTimeout(() => {
+        bgLayer.classList.add("soft-dimmed");
+        setDuoSpeakers("一一.png", "一一", "艾拉.png", "艾拉", "left");
+        nameplate.textContent = "✦ 一一";
+        dialogueText.innerHTML = "你看，對著這座湖，就算想把想法傳出去，聲音也像沉進深水一樣傳不遠……<br/>好像不管怎麼努力都沒人懂，乾脆不要再試了吧……";
+        dialogueWrapper.classList.add("visible");
+        isAdvancing = false;
+      }, 1150);
+    }
+
+    function openQuestion8Choices() {
+      mode = "q8_choice";
+      updateQuestProgress();
+      updateEquippedBookmark();
+      isAdvancing = true;
+      portraitArea.classList.remove("visible");
+      duoPortraitArea.classList.remove("visible");
+      dialogueWrapper.classList.remove("visible");
+
+      renderChoices("q8", q8Choices);
+
+      setTimeout(() => {
+        bgLayer.classList.remove("soft-dimmed");
+        choiceScreen.classList.add("active");
+        isAdvancing = false;
+      }, 360);
+    }
+
+    function showQuestion8Feedback(choiceKey) {
+      mode = "q8_feedback";
+      updateQuestProgress();
+      isAdvancing = true;
+      choiceScreen.classList.remove("active");
+
+      const fb = q8FeedbackByChoice[choiceKey] || {
+        activeSide: "right",
+        speaker: "✦ 艾拉 嚮導 （？）",
+        text: ""
+      };
+
+      setTimeout(() => {
+        bgLayer.classList.add("soft-dimmed");
+        setDuoSpeakers("一一.png", "一一", "艾拉.png", "艾拉", fb.activeSide);
+        nameplate.textContent = fb.speaker;
+        dialogueText.innerHTML = fb.text;
+        dialogueWrapper.classList.add("visible");
+        isAdvancing = false;
+      }, 360);
+    }
+
+    /* 第 9 題 */
+    function startQuestion9() {
+      mode = "q9_opening";
+      updateQuestProgress();
+      updateEquippedBookmark();
+      isAdvancing = true;
+
+      portraitArea.classList.remove("visible");
+      duoPortraitArea.classList.remove("visible");
+      dialogueWrapper.classList.remove("visible");
+      choiceScreen.classList.remove("active");
+      actionScreen.classList.remove("active");
+
+      whiteFeather.classList.remove("fade-out");
+      whiteFeather.classList.add("flash-in");
+
+      setTimeout(() => {
+        bgLayer.classList.remove("forest-bg", "q1-bg", "q2-bg", "q3-bg", "q4-bg", "q5-bg", "intermission-bg", "q6-bg", "q7-bg", "q8-bg");
+        bgLayer.classList.add("q9-bg");
+        bgLayer.classList.remove("soft-dimmed");
+        storyScreen.classList.add("active");
+
+        whiteFeather.classList.remove("flash-in");
+        whiteFeather.classList.add("fade-out");
+      }, 360);
+
+      setTimeout(() => {
+        bgLayer.classList.add("soft-dimmed");
+        setSingleSpeaker("艾拉.png", "艾拉", false);
+        nameplate.textContent = "✦ 艾拉 嚮導 （？）";
+        dialogueText.innerHTML = "一路走過這麼多風景，我們終於來到結局鐘樓的大門前了。";
+        dialogueWrapper.classList.add("visible");
+        isAdvancing = false;
+      }, 1150);
+    }
+
+    function openQuestion9Choices() {
+      mode = "q9_choice";
+      updateQuestProgress();
+      updateEquippedBookmark();
+      isAdvancing = true;
+      portraitArea.classList.remove("visible");
+      duoPortraitArea.classList.remove("visible");
+      dialogueWrapper.classList.remove("visible");
+
+      renderChoices("q9", q9Choices);
+
+      setTimeout(() => {
+        bgLayer.classList.remove("soft-dimmed");
+        choiceScreen.classList.add("active");
+        isAdvancing = false;
+      }, 360);
+    }
+
+    function showQuestion9Feedback(choiceKey) {
+      mode = "q9_feedback";
+      updateQuestProgress();
+      isAdvancing = true;
+      choiceScreen.classList.remove("active");
+
+      setTimeout(() => {
+        bgLayer.classList.add("soft-dimmed");
+        setSingleSpeaker("艾拉.png", "艾拉", false);
+        nameplate.textContent = "✦ 艾拉 嚮導 （？）";
+        dialogueText.innerHTML = q9FeedbackByChoice[choiceKey] || "";
+        dialogueWrapper.classList.add("visible");
+        isAdvancing = false;
+      }, 360);
+    }
+
+    /* 結局 */
+    function startEnding() {
+      mode = "ending";
+      updateQuestProgress();
+      updateEquippedBookmark();
+      endingStepIndex = 0;
+      isAdvancing = true;
+
+      portraitArea.classList.remove("visible");
+      duoPortraitArea.classList.remove("visible");
+      dialogueWrapper.classList.remove("visible");
+      choiceScreen.classList.remove("active");
+      actionScreen.classList.remove("active");
+
+      whiteFeather.classList.remove("fade-out");
+      whiteFeather.classList.add("flash-in");
+
+      setTimeout(() => {
+        bgLayer.classList.remove("forest-bg", "q1-bg", "q2-bg", "q3-bg", "q4-bg", "q5-bg", "intermission-bg", "q6-bg", "q7-bg", "q8-bg", "q9-bg");
+        bgLayer.classList.add("ending-bg");
+        bgLayer.classList.remove("soft-dimmed");
+        storyScreen.classList.add("active");
+
+        whiteFeather.classList.remove("flash-in");
+        whiteFeather.classList.add("fade-out");
+      }, 360);
+
+      setTimeout(() => {
+        bgLayer.classList.add("soft-dimmed");
+        renderEndingStep(0);
+        dialogueWrapper.classList.add("visible");
+        isAdvancing = false;
+      }, 1150);
+    }
+
+    function evaluateFourDimensions() {
+      const raw = { A: 0, B: 0, C: 0, D: 0 };
+      Object.values(playerChoices).forEach((ch) => {
+        if (raw[ch] !== undefined) raw[ch] += 1;
+      });
+
+      const total = Object.values(raw).reduce((sum, n) => sum + n, 0);
+      const pct = { A: 25, B: 25, C: 25, D: 25 };
+
+      if (total > 0) {
+        const keys = ["A", "B", "C", "D"];
+        const exact = keys.map((k) => ({
+          k,
+          val: (raw[k] / total) * 100
+        }));
+        let acc = 0;
+        exact.forEach((item, idx) => {
+          if (idx < exact.length - 1) {
+            const rounded = Math.round(item.val);
+            pct[item.k] = rounded;
+            acc += rounded;
+          } else {
+            pct[item.k] = Math.max(0, 100 - acc);
+          }
+        });
+      }
+
+      const maxCount = Math.max(raw.A, raw.B, raw.C, raw.D);
+      const topKeys = ["A", "B", "C", "D"].filter((k) => raw[k] === maxCount && maxCount > 0);
+
+      let resultView;
+      if (topKeys.length === 0) {
+        resultView = {
+          title: singleStyleMeta.A.name,
+          stamp: singleStyleMeta.A.stamp,
+          chips: singleStyleMeta.A.chips,
+          explanation: singleStyleMeta.A.explanation,
+          note: singleStyleMeta.A.note
+        };
+      } else if (topKeys.length === 1) {
+        const meta = singleStyleMeta[topKeys[0]];
+        resultView = {
+          title: meta.name,
+          stamp: meta.stamp,
+          chips: meta.chips,
+          explanation: meta.explanation,
+          note: meta.note
+        };
+      } else {
+        const namesJoined = topKeys.map((k) => singleStyleMeta[k].name).join(" × ");
+        const shortsJoined = topKeys.map((k) => singleStyleMeta[k].shortLabel).join("、");
+        resultView = {
+          title: `星光交會型（${namesJoined}）`,
+          stamp: "✦ 多向平衡印章",
+          chips: topKeys.map((k) => `${singleStyleMeta[k].shortLabel} ${raw[k]} 題`),
+          explanation: `這趟旅程中，你在「${shortsJoined}」上各做出了 ${maxCount} 次選擇，展現出難得的彈性與多面性！遇到不同情境時，你不只會死守同一種方法，而是能依照當下的狀況切換不同的因應節奏。`,
+          note: "小叮嚀：同時擁有好幾種因應方式很棒，不過在分岔路前也不用急著全部兼顧，挑一個當下最舒服的方式走就好。"
+        };
+      }
+
+      return { raw, pct, resultView, total };
+    }
+
+    function updateQuadChart(pct) {
+      const cx = 70;
+      const cy = 70;
+      const maxR = 66;
+
+      const rTop = maxR * (0.14 + 0.86 * (pct.A / 100));
+      const rRight = maxR * (0.14 + 0.86 * (pct.B / 100));
+      const rBottom = maxR * (0.14 + 0.86 * (pct.D / 100));
+      const rLeft = maxR * (0.14 + 0.86 * (pct.C / 100));
+
+      const pTop = { x: cx, y: cy - rTop };
+      const pRight = { x: cx + rRight, y: cy };
+      const pBottom = { x: cx, y: cy + rBottom };
+      const pLeft = { x: cx - rLeft, y: cy };
+
+      quadDataPoly.setAttribute(
+        "points",
+        `${pTop.x.toFixed(1)},${pTop.y.toFixed(1)} ${pRight.x.toFixed(1)},${pRight.y.toFixed(1)} ${pBottom.x.toFixed(1)},${pBottom.y.toFixed(1)} ${pLeft.x.toFixed(1)},${pLeft.y.toFixed(1)}`
+      );
+
+      dotTop.setAttribute("cx", pTop.x.toFixed(1));
+      dotTop.setAttribute("cy", pTop.y.toFixed(1));
+
+      dotRight.setAttribute("cx", pRight.x.toFixed(1));
+      dotRight.setAttribute("cy", pRight.y.toFixed(1));
+
+      dotBottom.setAttribute("cx", pBottom.x.toFixed(1));
+      dotBottom.setAttribute("cy", pBottom.y.toFixed(1));
+
+      dotLeft.setAttribute("cx", pLeft.x.toFixed(1));
+      dotLeft.setAttribute("cy", pLeft.y.toFixed(1));
+    }
+
+    function renderRatioBars(raw, pct) {
+      const items = [
+        { name: "問題解決", count: raw.A, val: pct.A },
+        { name: "尋求支持", count: raw.B, val: pct.B },
+        { name: "情緒迴避", count: raw.C, val: pct.C },
+        { name: "自我調適", count: raw.D, val: pct.D }
+      ];
+
+      ratioBars.innerHTML = items
+        .map(
+          (item) => `
+          <div class="ratio-row">
+            <span>${item.name}</span>
+            <div class="ratio-track">
+              <div class="ratio-fill" style="width: ${item.val}%;"></div>
+            </div>
+            <span class="ratio-val">${item.val}% (${item.count})</span>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function setupShareLinks(typeTitle, pct) {
+      const baseText =
+        `我在《童話烏托邦》測出的書籤結果是「${typeTitle}」` +
+        `｜問題解決 ${pct.A}%・尋求支持 ${pct.B}%・情緒迴避 ${pct.C}%・自我調適 ${pct.D}%`;
+      const publicUrl = getPublicSiteUrl();
+      currentShareSummary = publicUrl ? `${baseText}\n${publicUrl}` : baseText;
+
+      const linkTarget = encodeURIComponent(publicUrl || "https://example.com");
+      const textEnc = encodeURIComponent(currentShareSummary);
+
+      shareLine.href = `https://social-plugins.line.me/lineit/share?url=${linkTarget}&text=${textEnc}`;
+      shareX.href = `https://twitter.com/intent/tweet?text=${textEnc}`;
+      shareFb.href = `https://www.facebook.com/sharer/sharer.php?u=${linkTarget}&quote=${textEnc}`;
+      shareThreads.href = `https://www.threads.net/intent/post?text=${textEnc}`;
+    }
+
+    function startPrescriptionCard() {
+      mode = "result_bookmark";
+      updateQuestProgress();
+      updateEquippedBookmark();
+      portraitArea.classList.remove("visible");
+      duoPortraitArea.classList.remove("visible");
+      dialogueWrapper.classList.remove("visible");
+      choiceScreen.classList.remove("active");
+      actionScreen.classList.remove("active");
+
+      const { raw, pct, resultView } = evaluateFourDimensions();
+      currentResultView = resultView;
+
+      travelerStamp.textContent = resultView.stamp;
+      resultTypeTitle.textContent = resultView.title;
+      keywordChips.innerHTML = resultView.chips
+        .map((c) => `<span class="keyword-chip">✦ ${c}</span>`)
+        .join("");
+      resultExplanation.textContent = resultView.explanation;
+      resultNote.textContent = resultView.note;
+      balanceHintText.textContent = `問題 ${raw.A} / 支持 ${raw.B} / 迴避 ${raw.C} / 調適 ${raw.D}`;
+      shareStatus.textContent = "";
+
+      updateQuadChart(pct);
+      renderRatioBars(raw, pct);
+      setupShareLinks(resultView.title, pct);
+
+      whiteFeather.classList.remove("fade-out");
+      whiteFeather.classList.add("flash-in");
+
+      setTimeout(() => {
+        stage.classList.remove("story-mode");
+        stage.classList.add("result-night-mode");
+        storyScreen.classList.remove("active");
+        bgLayer.classList.remove(
+          "forest-bg", "q1-bg", "q2-bg", "q3-bg", "q4-bg", "q5-bg",
+          "intermission-bg", "q6-bg", "q7-bg", "q8-bg", "q9-bg", "ending-bg", "soft-dimmed"
+        );
+        bgLayer.classList.add("welcome-starry-bg");
+
+        whiteFeather.classList.remove("flash-in");
+        whiteFeather.classList.add("fade-out");
+        resultBookmarkScreen.classList.add("active");
+      }, 420);
+    }
+
+    /* 輔助函式：繪製圓角矩形 */
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    /* 輔助函式：自動換行繪製文字 */
+    function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
+      const chars = text.split("");
+      let line = "";
+      let curY = y;
+      chars.forEach((ch) => {
+        const test = line + ch;
+        if (ctx.measureText(test).width > maxWidth) {
+          ctx.fillText(line, x, curY);
+          line = ch;
+          curY += lineHeight;
+        } else {
+          line = test;
+        }
+      });
+      if (line) {
+        ctx.fillText(line, x, curY);
+        curY += lineHeight;
+      }
+      return curY;
+    }
+
+    function triggerCanvasDownload(canvas, filename) {
+      const link = document.createElement("a");
+      link.download = filename;
+      link.href = canvas.toDataURL("image/png");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    /* 一次存出左、右兩張獨立書籤圖片 */
+    function downloadResultAsImage() {
+      const { raw, pct, resultView } = evaluateFourDimensions();
+      const view = currentResultView || resultView;
+
+      const leftCanvas = document.createElement("canvas");
+      leftCanvas.width = 720;
+      leftCanvas.height = 960;
+      const lctx = leftCanvas.getContext("2d");
+
+      const leftGrad = lctx.createLinearGradient(0, 0, 720, 960);
+      leftGrad.addColorStop(0, "#fffcff");
+      leftGrad.addColorStop(0.55, "#f8f0ff");
+      leftGrad.addColorStop(1, "#fff6e5");
+      drawRoundRect(lctx, 20, 20, 680, 920, 36);
+      lctx.fillStyle = leftGrad;
+      lctx.fill();
+      lctx.strokeStyle = "rgba(182, 152, 240, 0.45)";
+      lctx.lineWidth = 2;
+      lctx.stroke();
+
+      drawRoundRect(lctx, 56, 12, 26, 52, 13);
+      const ribbonGrad = lctx.createLinearGradient(0, 12, 0, 64);
+      ribbonGrad.addColorStop(0, "#f7c7d2");
+      ribbonGrad.addColorStop(1, "#cfb3ff");
+      lctx.fillStyle = ribbonGrad;
+      lctx.fill();
+
+      drawRoundRect(lctx, 496, 48, 168, 38, 19);
+      lctx.fillStyle = "rgba(255, 243, 224, 0.88)";
+      lctx.fill();
+      lctx.strokeStyle = "rgba(176, 108, 152, 0.62)";
+      lctx.setLineDash([5, 4]);
+      lctx.stroke();
+      lctx.setLineDash([]);
+      lctx.fillStyle = "#7d4772";
+      lctx.font = "bold 16px sans-serif";
+      lctx.textAlign = "center";
+      lctx.fillText(view.stamp, 580, 73);
+      lctx.textAlign = "left";
+
+      lctx.fillStyle = "#8462c2";
+      lctx.font = "bold 19px sans-serif";
+      lctx.fillText("你的童話書籤測驗結果", 94, 154);
+
+      lctx.fillStyle = "#2b1c50";
+      lctx.font = "bold 36px sans-serif";
+      const afterTitleY = drawWrappedText(lctx, view.title, 94, 204, 558, 46);
+
+      let chipX = 94;
+      const chipY = afterTitleY + 18;
+      lctx.font = "bold 16px sans-serif";
+      view.chips.forEach((chip) => {
+        const label = `✦ ${chip}`;
+        const w = lctx.measureText(label).width + 28;
+        drawRoundRect(lctx, chipX, chipY - 22, w, 34, 17);
+        lctx.fillStyle = "rgba(226, 212, 255, 0.65)";
+        lctx.fill();
+        lctx.fillStyle = "#563b8f";
+        lctx.fillText(label, chipX + 14, chipY + 1);
+        chipX += w + 12;
+      });
+
+      lctx.fillStyle = "#362759";
+      lctx.font = "21px sans-serif";
+      const afterExpY = drawWrappedText(lctx, view.explanation, 94, chipY + 62, 558, 36);
+
+      const noteY = afterExpY + 26;
+      drawRoundRect(lctx, 94, noteY, 558, 112, 20);
+      lctx.fillStyle = "rgba(255, 246, 218, 0.88)";
+      lctx.fill();
+      lctx.strokeStyle = "rgba(214, 182, 118, 0.45)";
+      lctx.lineWidth = 1.5;
+      lctx.stroke();
+
+      lctx.fillStyle = "#4a376e";
+      lctx.font = "18px sans-serif";
+      drawWrappedText(lctx, view.note, 114, noteY + 38, 518, 30);
+
+      drawRoundRect(lctx, 94, 822, 558, 48, 16);
+      lctx.fillStyle = "rgba(242, 233, 255, 0.72)";
+      lctx.fill();
+      lctx.fillStyle = "#63489c";
+      lctx.font = "bold 16px sans-serif";
+      lctx.fillText("✦ 童夢書靈艾拉與情緒咩的星光紀錄", 112, 852);
+      lctx.textAlign = "right";
+      lctx.fillText(`問題 ${raw.A} / 支持 ${raw.B} / 迴避 ${raw.C} / 調適 ${raw.D}`, 634, 852);
+      lctx.textAlign = "left";
+
+      const rightCanvas = document.createElement("canvas");
+      rightCanvas.width = 720;
+      rightCanvas.height = 960;
+      const rctx = rightCanvas.getContext("2d");
+
+      const rightGrad = rctx.createLinearGradient(0, 0, 720, 960);
+      rightGrad.addColorStop(0, "#fffcff");
+      rightGrad.addColorStop(0.55, "#f7efff");
+      rightGrad.addColorStop(1, "#fff6e5");
+      drawRoundRect(rctx, 20, 20, 680, 920, 36);
+      rctx.fillStyle = rightGrad;
+      rctx.fill();
+      rctx.strokeStyle = "rgba(182, 152, 240, 0.45)";
+      rctx.lineWidth = 2;
+      rctx.stroke();
+
+      rctx.fillStyle = "#2d1e54";
+      rctx.font = "bold 28px sans-serif";
+      rctx.textAlign = "center";
+      rctx.fillText("✦ 四向度因應數據分析", 360, 88);
+      rctx.fillStyle = "#7c68a8";
+      rctx.font = "17px sans-serif";
+      rctx.fillText("依四種因應風格比例描繪的不規則四邊形", 360, 122);
+
+      const qcx = 360;
+      const qcy = 356;
+      const qMaxR = 148;
+
+      rctx.strokeStyle = "rgba(166, 136, 228, 0.44)";
+      rctx.lineWidth = 1.6;
+      [0.33, 0.66, 1].forEach((scale) => {
+        const r = qMaxR * scale;
+        rctx.beginPath();
+        rctx.moveTo(qcx, qcy - r);
+        rctx.lineTo(qcx + r, qcy);
+        rctx.lineTo(qcx, qcy + r);
+        rctx.lineTo(qcx - r, qcy);
+        rctx.closePath();
+        rctx.stroke();
+      });
+
+      const rA = qMaxR * (0.14 + 0.86 * (pct.A / 100));
+      const rB = qMaxR * (0.14 + 0.86 * (pct.B / 100));
+      const rD = qMaxR * (0.14 + 0.86 * (pct.D / 100));
+      const rC = qMaxR * (0.14 + 0.86 * (pct.C / 100));
+
+      rctx.beginPath();
+      rctx.moveTo(qcx, qcy - rA);
+      rctx.lineTo(qcx + rB, qcy);
+      rctx.lineTo(qcx, qcy + rD);
+      rctx.lineTo(qcx - rC, qcy);
+      rctx.closePath();
+      rctx.fillStyle = "rgba(247, 152, 180, 0.46)";
+      rctx.fill();
+      rctx.strokeStyle = "#ab72e6";
+      rctx.lineWidth = 3.5;
+      rctx.stroke();
+
+      rctx.fillStyle = "#35255c";
+      rctx.font = "bold 20px sans-serif";
+      rctx.fillText("問題解決", qcx, qcy - qMaxR - 18);
+      rctx.fillText("自我調適", qcx, qcy + qMaxR + 32);
+      rctx.textAlign = "left";
+      rctx.fillText("尋求支持", qcx + qMaxR + 18, qcy + 7);
+      rctx.textAlign = "right";
+      rctx.fillText("情緒迴避", qcx - qMaxR - 18, qcy + 7);
+
+      const bars = [
+        ["問題解決", pct.A, raw.A],
+        ["尋求支持", pct.B, raw.B],
+        ["情緒迴避", pct.C, raw.C],
+        ["自我調適", pct.D, raw.D]
+      ];
+      bars.forEach(([label, val, cnt], idx) => {
+        const barY = 594 + idx * 72;
+        rctx.textAlign = "left";
+        rctx.fillStyle = "#39295e";
+        rctx.font = "bold 20px sans-serif";
+        rctx.fillText(label, 72, barY + 7);
+
+        const trackX = 192;
+        const trackW = 368;
+        drawRoundRect(rctx, trackX, barY - 6, trackW, 16, 8);
+        rctx.fillStyle = "rgba(176, 152, 232, 0.24)";
+        rctx.fill();
+
+        const fillW = Math.max(12, Math.round((trackW * val) / 100));
+        drawRoundRect(rctx, trackX, barY - 6, fillW, 16, 8);
+        const fillGrad = rctx.createLinearGradient(trackX, 0, trackX + trackW, 0);
+        fillGrad.addColorStop(0, "#b89aff");
+        fillGrad.addColorStop(1, "#f5a9c4");
+        rctx.fillStyle = fillGrad;
+        rctx.fill();
+
+        rctx.textAlign = "right";
+        rctx.fillStyle = "#6c4ca8";
+        rctx.font = "bold 19px sans-serif";
+        rctx.fillText(`${val}% (${cnt})`, 648, barY + 7);
+      });
+
+      triggerCanvasDownload(leftCanvas, "童話烏托邦-書籤結果-左頁.png");
+      setTimeout(() => {
+        triggerCanvasDownload(rightCanvas, "童話烏托邦-書籤結果-右頁.png");
+      }, 180);
+
+      shareStatus.textContent = "已儲存兩張書籤圖片！";
+    }
+
+    async function copyShareText(labelPrefix = "") {
+      if (!currentShareSummary) return;
+      try {
+        await navigator.clipboard.writeText(currentShareSummary);
+        shareStatus.textContent = labelPrefix
+          ? `已複製結果，可貼到 ${labelPrefix} 分享！`
+          : "已複製測驗結果！";
+      } catch (err) {
+        shareStatus.textContent = "請手動選取文字複製分享";
+      }
+    }
+
+    btnSaveImage.addEventListener("click", downloadResultAsImage);
+    btnCopyShare.addEventListener("click", () => copyShareText(""));
+    document.querySelectorAll("[data-copy-platform]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        copyShareText(btn.dataset.copyPlatform || "社群平台");
+      });
+    });
+
+    btnRetest.addEventListener("click", () => {
+      Object.keys(playerChoices).forEach((k) => delete playerChoices[k]);
+      stepIndex = 0;
+      intermissionStepIndex = 0;
+      endingStepIndex = 0;
+      hasObtainedBookmark = false;
+      isAdvancing = true;
+
+      resultBookmarkScreen.classList.remove("active");
+      updateEquippedBookmark();
+      whiteFeather.classList.remove("fade-out");
+      whiteFeather.classList.add("flash-in");
+
+      setTimeout(() => {
+        stage.classList.remove("result-night-mode");
+        stage.classList.add("story-mode");
+        storyScreen.classList.add("active");
+        bgLayer.classList.remove(
+          "welcome-starry-bg", "q1-bg", "q2-bg", "q3-bg", "q4-bg", "q5-bg",
+          "intermission-bg", "q6-bg", "q7-bg", "q8-bg", "q9-bg", "ending-bg"
+        );
+        bgLayer.classList.add("forest-bg");
+        bgLayer.classList.remove("soft-dimmed");
+
+        duoPortraitArea.classList.remove("visible");
+        duoPortraitArea.style.display = "none";
+        portraitArea.classList.remove("sheep-solo");
+        portraitArea.style.display = "flex";
+        singleCharacterImg.src = "艾拉.png";
+        singleCharacterImg.alt = "艾拉";
+
+        whiteFeather.classList.remove("flash-in");
+        whiteFeather.classList.add("fade-out");
+      }, 360);
+
+      setTimeout(() => {
+        mode = "intro";
+        updateQuestProgress();
+        bgLayer.classList.add("soft-dimmed");
+        renderDialogueStep(0);
+        portraitArea.classList.add("visible");
+        dialogueWrapper.classList.add("visible");
+        isAdvancing = false;
+      }, 1050);
+    });
+
+    btnStart.addEventListener("click", () => {
+      if (isEnteringStory) return;
+      isEnteringStory = true;
+      btnStart.classList.remove("revealed");
+
+      centerContent.classList.add("fade-out");
+      nextPageLeaf.classList.add("flip-again");
+
+      setTimeout(() => {
+        coverScreen.classList.add("zoom-dive");
+      }, 220);
+
+      setTimeout(() => {
+        whiteFeather.classList.remove("fade-out");
+        whiteFeather.classList.add("flash-in");
+      }, 420);
+
+      setTimeout(() => {
+        coverScreen.classList.add("hidden");
+        startIntroSequence();
+        isEnteringStory = false;
+      }, 760);
+    });
+
+    dialogueWrapper.addEventListener("click", () => {
+      if (isAdvancing) return;
+      isAdvancing = true;
+
+      if (mode === "intro") {
+        if (stepIndex < introDialogues.length - 1) {
+          stepIndex += 1;
+          dialogueWrapper.classList.remove("visible");
+
+          setTimeout(() => {
+            renderDialogueStep(stepIndex);
+            dialogueWrapper.classList.add("visible");
+            isAdvancing = false;
+          }, 240);
+        } else {
+          portraitArea.classList.remove("visible");
+          dialogueWrapper.classList.remove("visible");
+
+          setTimeout(() => {
+            bgLayer.classList.remove("soft-dimmed");
+            btnDepart.textContent = "跟著艾拉出發";
+            actionScreen.classList.add("active");
+            isAdvancing = false;
+          }, 380);
+        }
+        return;
+      }
+
+      if (mode === "q1_prompt") {
+        openQuestion1Choices();
+        return;
+      }
+
+      if (mode === "q1_feedback") {
+        mode = "q1_next";
+        dialogueWrapper.classList.remove("visible");
+
+        setTimeout(() => {
+          setDuoSpeakers("淡淡.png", "淡淡", "艾拉.png", "艾拉", "right");
+          nameplate.textContent = "✦ 艾拉 嚮導 （？）";
+          dialogueText.innerHTML = q1NextGuideText;
+          dialogueWrapper.classList.add("visible");
+          isAdvancing = false;
+        }, 240);
+        return;
+      }
+
+      if (mode === "q1_next") {
+        mode = "q1_done_action";
+        duoPortraitArea.classList.remove("visible");
+        dialogueWrapper.classList.remove("visible");
+
+        setTimeout(() => {
+          bgLayer.classList.remove("soft-dimmed");
+          btnDepart.textContent = "繼續前往";
+          actionScreen.classList.add("active");
+          isAdvancing = false;
+        }, 380);
+        return;
+      }
+
+      if (mode === "q2_an_speaking") {
+        mode = "q2_prompt";
+        dialogueWrapper.classList.remove("visible");
+
+        setTimeout(() => {
+          setDuoSpeakers("安安.png", "安安", "艾拉.png", "艾拉", "right");
+          nameplate.textContent = "✦ 艾拉 翻譯";
+          dialogueText.innerHTML = "安安替這輛趕時間的南瓜車急壞了！<br/>鐘聲快敲響了，輪子再轉下去就會碎掉，你會怎麼做？";
+          dialogueWrapper.classList.add("visible");
+          isAdvancing = false;
+        }, 240);
+        return;
+      }
+
+      if (mode === "q2_prompt") {
+        openQuestion2Choices();
+        return;
+      }
+
+      if (mode === "q2_feedback") {
+        mode = "q2_next";
+        dialogueWrapper.classList.remove("visible");
+
+        setTimeout(() => {
+          setDuoSpeakers("安安.png", "安安", "艾拉.png", "艾拉", "right");
+          nameplate.textContent = "✦ 艾拉 嚮導 （？）";
+          dialogueText.innerHTML = q2NextGuideText;
+          dialogueWrapper.classList.add("visible");
+          isAdvancing = false;
+        }, 240);
+        return;
+      }
+
+      if (mode === "q2_next") {
+        mode = "q2_done_action";
+        duoPortraitArea.classList.remove("visible");
+        dialogueWrapper.classList.remove("visible");
+
+        setTimeout(() => {
+          bgLayer.classList.remove("soft-dimmed");
+          btnDepart.textContent = "繼續前往";
+          actionScreen.classList.add("active");
+          isAdvancing = false;
+        }, 380);
+        return;
+      }
+
+      if (mode === "q3_mi_speaking") {
+        mode = "q3_prompt";
+        dialogueWrapper.classList.remove("visible");
+
+        setTimeout(() => {
+          setDuoSpeakers("迷迷.png", "迷迷", "艾拉.png", "艾拉", "right");
+          nameplate.textContent = "✦ 艾拉 翻譯";
+          dialogueText.innerHTML = "糟糕⋯霧好大，手裡的指引鏡也看不清前方<br/>就連迷迷也和我們一起迷失方向了，這時候你會怎麼做？";
+          dialogueWrapper.classList.add("visible");
+          isAdvancing = false;
+        }, 240);
+        return;
+      }
+
+      if (mode === "q3_prompt") {
+        openQuestion3Choices();
+        return;
+      }
+
+      if (mode === "q3_feedback") {
+        mode = "q3_next";
+        dialogueWrapper.classList.remove("visible");
+
+        setTimeout(() => {
+          setDuoSpeakers("迷迷.png", "迷迷", "艾拉.png", "艾拉", "right");
+          nameplate.textContent = "✦ 艾拉 嚮導 （？）";
+          dialogueText.innerHTML = q3NextGuideText;
+          dialogueWrapper.classList.add("visible");
+          isAdvancing = false;
+        }, 240);
+        return;
+      }
+
+      if (mode === "q3_next") {
+        mode = "q3_done_action";
+        duoPortraitArea.classList.remove("visible");
+        dialogueWrapper.classList.remove("visible");
+
+        setTimeout(() => {
+          bgLayer.classList.remove("soft-dimmed");
+          btnDepart.textContent = "繼續前往";
+          actionScreen.classList.add("active");
+          isAdvancing = false;
+        }, 380);
+        return;
+      }
+
+      if (mode === "q4_qi_speaking") {
+        mode = "q4_prompt";
+        dialogueWrapper.classList.remove("visible");
+
+        setTimeout(() => {
+          setDuoSpeakers("七七.png", "七七", "艾拉.png", "艾拉", "right");
+          nameplate.textContent = "✦ 艾拉 翻譯";
+          dialogueText.innerHTML = "七七在音樂廣場聽見輕快的旋律，忍不住跟著搖擺起來了呢！<br/>這時候你會怎麼做？";
+          dialogueWrapper.classList.add("visible");
+          isAdvancing = false;
+        }, 240);
+        return;
+      }
+
+      if (mode === "q4_prompt") {
+        openQuestion4Choices();
+        return;
+      }
+
+      if (mode === "q4_feedback") {
+        mode = "q4_next";
+        dialogueWrapper.classList.remove("visible");
+
+        setTimeout(() => {
+          setDuoSpeakers("七七.png", "七七", "艾拉.png", "艾拉", "right");
+          nameplate.textContent = "✦ 艾拉 嚮導 （？）";
+          dialogueText.innerHTML = q4NextGuideText;
+          dialogueWrapper.classList.add("visible");
+          isAdvancing = false;
+        }, 240);
+        return;
+      }
+
+      if (mode === "q4_next") {
+        mode = "q4_done_action";
+        duoPortraitArea.classList.remove("visible");
+        dialogueWrapper.classList.remove("visible");
+
+        setTimeout(() => {
+          bgLayer.classList.remove("soft-dimmed");
+          btnDepart.textContent = "繼續前往";
+          actionScreen.classList.add("active");
+          isAdvancing = false;
+        }, 380);
+        return;
+      }
+
+      if (mode === "q5_yi_speaking") {
+        mode = "q5_prompt";
+        dialogueWrapper.classList.remove("visible");
+
+        setTimeout(() => {
+          setDuoSpeakers("一一.png", "一一", "艾拉.png", "艾拉", "right");
+          nameplate.textContent = "✦ 艾拉 翻譯";
+          dialogueText.innerHTML = "一一既懷疑這顆蘋果有詐，又懷疑以自己的能力是否可以拿到蘋果<br/>這顆金蘋果有著能幫大家恢復精神的能力，你會怎麼決定？";
+          dialogueWrapper.classList.add("visible");
+          isAdvancing = false;
+        }, 240);
+        return;
+      }
+
+      if (mode === "q5_prompt") {
+        openQuestion5Choices();
+        return;
+      }
+
+      if (mode === "q5_feedback") {
+        mode = "q5_next";
+        dialogueWrapper.classList.remove("visible");
+
+        setTimeout(() => {
+          setDuoSpeakers("一一.png", "一一", "艾拉.png", "艾拉", "right");
+          nameplate.textContent = "✦ 艾拉 嚮導 （？）";
+          dialogueText.innerHTML = q5NextGuideText;
+          dialogueWrapper.classList.add("visible");
+          isAdvancing = false;
+        }, 240);
+        return;
+      }
+
+      if (mode === "q5_next") {
+        mode = "q5_done_action";
+        duoPortraitArea.classList.remove("visible");
+        dialogueWrapper.classList.remove("visible");
+
+        setTimeout(() => {
+          bgLayer.classList.remove("soft-dimmed");
+          btnDepart.textContent = "繼續前往";
+          actionScreen.classList.add("active");
+          isAdvancing = false;
+        }, 380);
+        return;
+      }
+
+      if (mode === "intermission") {
+        if (intermissionStepIndex < intermissionDialogues.length - 1) {
+          intermissionStepIndex += 1;
+          dialogueWrapper.classList.remove("visible");
+
+          setTimeout(() => {
+            renderIntermissionStep(intermissionStepIndex);
+            dialogueWrapper.classList.add("visible");
+            isAdvancing = false;
+          }, 240);
+        } else {
+          mode = "intermission_done_action";
+          portraitArea.classList.remove("visible");
+          dialogueWrapper.classList.remove("visible");
+
+          setTimeout(() => {
+            bgLayer.classList.remove("soft-dimmed");
+            btnDepart.textContent = "收下書籤，繼續前進";
+            actionScreen.classList.add("active");
+            isAdvancing = false;
+          }, 380);
+        }
+        return;
+      }
+
+      if (mode === "q6_ai_speaking") {
+        mode = "q6_prompt";
+        dialogueWrapper.classList.remove("visible");
+
+        setTimeout(() => {
+          setDuoSpeakers("迷迷.png", "迷迷", "艾拉.png", "艾拉", "left");
+          nameplate.textContent = "✦ 迷迷";
+          dialogueText.innerHTML = "好難選喔……只能實現一個願望<br/>萬一選錯了怎麼辦？你會許什麼願望呢？";
+          dialogueWrapper.classList.add("visible");
+          isAdvancing = false;
+        }, 240);
+        return;
+      }
+
+      if (mode === "q6_prompt") {
+        openQuestion6Choices();
+        return;
+      }
+
+      if (mode === "q6_feedback") {
+        mode = "q6_next";
+        dialogueWrapper.classList.remove("visible");
+
+        setTimeout(() => {
+          setDuoSpeakers("迷迷.png", "迷迷", "艾拉.png", "艾拉", "right");
+          nameplate.textContent = "✦ 艾拉 嚮導 （？）";
+          dialogueText.innerHTML = q6NextGuideText;
+          dialogueWrapper.classList.add("visible");
+          isAdvancing = false;
+        }, 240);
+        return;
+      }
+
+      if (mode === "q6_next") {
+        mode = "q6_done_action";
+        duoPortraitArea.classList.remove("visible");
+        dialogueWrapper.classList.remove("visible");
+
+        setTimeout(() => {
+          bgLayer.classList.remove("soft-dimmed");
+          btnDepart.textContent = "繼續前往";
+          actionScreen.classList.add("active");
+          isAdvancing = false;
+        }, 380);
+        return;
+      }
+
+      if (mode === "q7_xin_speaking") {
+        mode = "q7_prompt";
+        dialogueWrapper.classList.remove("visible");
+
+        setTimeout(() => {
+          setDuoSpeakers("心心.png", "心心", "艾拉.png", "艾拉", "right");
+          nameplate.textContent = "✦ 艾拉 嚮導 （？）";
+          dialogueText.innerHTML = "記號沒了，心心好委屈又害怕迷路呢⋯⋯<br/>面對眼前的狀況，你會怎麼做？";
+          dialogueWrapper.classList.add("visible");
+          isAdvancing = false;
+        }, 240);
+        return;
+      }
+
+      if (mode === "q7_prompt") {
+        openQuestion7Choices();
+        return;
+      }
+
+      if (mode === "q7_feedback") {
+        mode = "q7_next";
+        dialogueWrapper.classList.remove("visible");
+
+        setTimeout(() => {
+          setDuoSpeakers("心心.png", "心心", "艾拉.png", "艾拉", "right");
+          nameplate.textContent = "✦ 艾拉 嚮導 （？）";
+          dialogueText.innerHTML = q7NextGuideText;
+          dialogueWrapper.classList.add("visible");
+          isAdvancing = false;
+        }, 240);
+        return;
+      }
+
+      if (mode === "q7_next") {
+        mode = "q7_done_action";
+        duoPortraitArea.classList.remove("visible");
+        dialogueWrapper.classList.remove("visible");
+
+        setTimeout(() => {
+          bgLayer.classList.remove("soft-dimmed");
+          btnDepart.textContent = "繼續前往";
+          actionScreen.classList.add("active");
+          isAdvancing = false;
+        }, 380);
+        return;
+      }
+
+      if (mode === "q8_yi_speaking") {
+        mode = "q8_prompt";
+        dialogueWrapper.classList.remove("visible");
+
+        setTimeout(() => {
+          setDuoSpeakers("一一.png", "一一", "艾拉.png", "艾拉", "right");
+          nameplate.textContent = "✦ 艾拉 嚮導 （？）";
+          dialogueText.innerHTML = "一一覺得話語傳不出去、說出來也沒人懂，有點想放棄表達了<br/>面對這座湖，你會怎麼做？";
+          dialogueWrapper.classList.add("visible");
+          isAdvancing = false;
+        }, 240);
+        return;
+      }
+
+      if (mode === "q8_prompt") {
+        openQuestion8Choices();
+        return;
+      }
+
+      if (mode === "q8_feedback") {
+        mode = "q8_next";
+        dialogueWrapper.classList.remove("visible");
+
+        setTimeout(() => {
+          setDuoSpeakers("一一.png", "一一", "艾拉.png", "艾拉", "right");
+          nameplate.textContent = "✦ 艾拉 嚮導 （？）";
+          dialogueText.innerHTML = q8NextGuideText;
+          dialogueWrapper.classList.add("visible");
+          isAdvancing = false;
+        }, 240);
+        return;
+      }
+
+      if (mode === "q8_next") {
+        mode = "q8_done_action";
+        duoPortraitArea.classList.remove("visible");
+        dialogueWrapper.classList.remove("visible");
+
+        setTimeout(() => {
+          bgLayer.classList.remove("soft-dimmed");
+          btnDepart.textContent = "繼續前往";
+          actionScreen.classList.add("active");
+          isAdvancing = false;
+        }, 380);
+        return;
+      }
+
+      if (mode === "q9_opening") {
+        mode = "q9_prompt";
+        dialogueWrapper.classList.remove("visible");
+
+        setTimeout(() => {
+          setSingleSpeaker("艾拉.png", "艾拉", false);
+          nameplate.textContent = "✦ 艾拉 嚮導 （？）";
+          dialogueText.innerHTML = "在我們一起推開大門之前<br/>面對眼前大門內的未知，你心裡現在最想怎麼做？";
+          dialogueWrapper.classList.add("visible");
+          isAdvancing = false;
+        }, 240);
+        return;
+      }
+
+      if (mode === "q9_prompt") {
+        openQuestion9Choices();
+        return;
+      }
+
+      if (mode === "q9_feedback") {
+        mode = "q9_next";
+        dialogueWrapper.classList.remove("visible");
+
+        setTimeout(() => {
+          setSingleSpeaker("艾拉.png", "艾拉", false);
+          nameplate.textContent = "✦ 艾拉 嚮導 （？）";
+          dialogueText.innerHTML = q9NextGuideText;
+          dialogueWrapper.classList.add("visible");
+          isAdvancing = false;
+        }, 240);
+        return;
+      }
+
+      if (mode === "q9_next") {
+        mode = "q9_done_action";
+        portraitArea.classList.remove("visible");
+        dialogueWrapper.classList.remove("visible");
+
+        setTimeout(() => {
+          bgLayer.classList.remove("soft-dimmed");
+          btnDepart.textContent = "迎向結局";
+          actionScreen.classList.add("active");
+          isAdvancing = false;
+        }, 380);
+        return;
+      }
+
+      if (mode === "ending") {
+        if (endingStepIndex < endingDialogues.length - 1) {
+          endingStepIndex += 1;
+          portraitArea.classList.remove("visible");
+          dialogueWrapper.classList.remove("visible");
+
+          setTimeout(() => {
+            renderEndingStep(endingStepIndex);
+            dialogueWrapper.classList.add("visible");
+            isAdvancing = false;
+          }, 260);
+        } else {
+          mode = "ending_done_action";
+          updateQuestProgress();
+          portraitArea.classList.remove("visible");
+          dialogueWrapper.classList.remove("visible");
+
+          setTimeout(() => {
+            bgLayer.classList.remove("soft-dimmed");
+            btnDepart.textContent = "查看我的療癒童話書籤";
+            actionScreen.classList.add("active");
+            isAdvancing = false;
+          }, 380);
+        }
+      }
+    });
+
+    btnDepart.addEventListener("click", () => {
+      if (mode === "intro") {
+        actionScreen.classList.remove("active");
+        startQuestion1();
+      } else if (mode === "q1_done_action") {
+        actionScreen.classList.remove("active");
+        startQuestion2();
+      } else if (mode === "q2_done_action") {
+        actionScreen.classList.remove("active");
+        startQuestion3();
+      } else if (mode === "q3_done_action") {
+        actionScreen.classList.remove("active");
+        startQuestion4();
+      } else if (mode === "q4_done_action") {
+        actionScreen.classList.remove("active");
+        startQuestion5();
+      } else if (mode === "q5_done_action") {
+        actionScreen.classList.remove("active");
+        startIntermissionBookmark();
+      } else if (mode === "intermission_done_action") {
+        hasObtainedBookmark = true;
+        actionScreen.classList.remove("active");
+        startQuestion6();
+      } else if (mode === "q6_done_action") {
+        actionScreen.classList.remove("active");
+        startQuestion7();
+      } else if (mode === "q7_done_action") {
+        actionScreen.classList.remove("active");
+        startQuestion8();
+      } else if (mode === "q8_done_action") {
+        actionScreen.classList.remove("active");
+        startQuestion9();
+      } else if (mode === "q9_done_action") {
+        actionScreen.classList.remove("active");
+        startEnding();
+      } else if (mode === "ending_done_action") {
+        actionScreen.classList.remove("active");
+        startPrescriptionCard();
+      }
+    });
+
+    window.addEventListener("resize", updateQuestProgress);
+    playBookSequence();
+  </script>
+</body>
+</html>
